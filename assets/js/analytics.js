@@ -137,7 +137,7 @@ function draftContext() {
   if (Object.keys(utm).length) track('campaign_details', utm);
 
   let consent = 'ikke-valgt';
-  try { const c = localStorage.getItem('wl-meta-consent'); if (c) consent = c === 'granted' ? 'ja' : 'nej'; } catch (x) { /* blocked storage */ }
+  try { const c = localStorage.getItem('wl-meta-consent'); if (c) consent = c === 'all' ? 'ja-google' : c === 'granted' ? 'ja' : 'nej'; } catch (x) { /* blocked storage */ }
   const ctx = {
     viewport: `${innerWidth}x${innerHeight}`,
     orientation: innerWidth > innerHeight ? 'liggende' : 'staaende',

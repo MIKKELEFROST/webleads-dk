@@ -3,8 +3,10 @@
 // so this function answers CORS for that origin only. It sends the sign-up to us and a short receipt
 // to the shop in the language of the page it came from, through Resend (api/_mail.js).
 //
-// Environment variables: the same as api/contact.js (RESEND_API_KEY, CONTACT_TO, CONTACT_FROM).
+// Environment variables: the same as api/contact.js (RESEND_API_KEY, CONTACT_TO, CONTACT_FROM), and GA4_API_SECRET
+// (as api/collect.js) to count each sign-up in GA4 as generate_lead with form_name css_tilmelding.
 
+import crypto from 'node:crypto';
 import { sendMail, receipt, esc, TO } from './_mail.js';
 
 const SHOPPING = 'https://shopping.webleads.dk';
@@ -103,6 +105,11 @@ export default async function handler(req, res) {
   }, { toUs: true, tag: 'css' });
   if (!ok) return res.status(502).json({ error: 'Beskeden kunne ikke sendes.' });
 
+  // Count the sign-up in GA4 (the webleads.dk property), from here and not from the visitor's browser:
+  // shopping.webleads.dk runs no statistics. No IP, no name, no e-mail: only that a sign-up came in,
+  // from which page and for how many countries.
+  await countSignup({ side: rows[rows.length - 1][1].replace(SHOPPING, '') || '/', lang, lande: lande.length });
+
   // Receipt to the shop. If it fails, the sign-up has still reached us.
   const r = R[lang];
   const kvittering = await sendMail({
@@ -117,6 +124,30 @@ export default async function handler(req, res) {
   }, { tag: 'css' });
 
   return res.status(200).json({ ok: true, kvittering });
+}
+
+// GA4 Measurement Protocol, as in api/collect.js. A fresh random client id: the sign-up is not tied to anyone.
+async function countSignup({ side, lang, lande }) {
+  const id = process.env.GA4_MEASUREMENT_ID || 'G-RMB6GL0B9C';
+  const secret = process.env.GA4_API_SECRET;
+  if (!secret) return;
+  const payload = {
+    client_id: `${crypto.randomInt(1e9)}.${Math.floor(Date.now() / 1000)}`,
+    events: [{
+      name: 'generate_lead',
+      params: {
+        form_name: 'css_tilmelding', form_page: side.slice(0, 40), page_type: 'shopping', language: lang,
+        countries: lande, value: 0, currency: 'DKK', page_location: SHOPPING + side, engagement_time_msec: 1
+      }
+    }]
+  };
+  try {
+    const ctl = AbortSignal.timeout ? { signal: AbortSignal.timeout(3000) } : {};
+    await fetch(`https://www.google-analytics.com/mp/collect?measurement_id=${encodeURIComponent(id)}&api_secret=${encodeURIComponent(secret)}`,
+      { method: 'POST', body: JSON.stringify(payload), ...ctl });
+  } catch (err) {
+    console.error('ga4 css sign-up failed', err);
+  }
 }
 
 function safeJson(s) {

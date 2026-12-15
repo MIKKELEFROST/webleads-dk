@@ -191,7 +191,19 @@ Every event carries `page_type` (`forside`, `service_hjemmesider`, `service_<slu
 
 **Customer drafts** (`udkast/_faelles/udkast.js`): `udkast_farve` (`colour` on hand-made drafts, `theme` on instant drafts), `udkast_faerdig_click` (back to webleads.dk), `udkast_bar_close`, `udkast_form_try`. **Cookie box** (`meta-pixel.js`, through a `wl:track` DOM event): `consent_view` (`trigger` automatisk/link), `consent_choice` (`choice` ja/nej, `seconds`). **Referencer:** `reference_filter` (`filter`, `results`).
 
+**Webleads Shopping sign-ups** (`api/css.js`, server side): every sign-up from shopping.webleads.dk is counted as `generate_lead` with `form_name` `css_tilmelding`, `form_page` (the page on shopping.webleads.dk), `language`, `countries` (how many) and `page_type` `shopping`. It is sent from the server with a random client id and no IP, name or e-mail, so shopping.webleads.dk itself still runs no statistics.
+
 **In GA4:** mark `generate_lead` (both forms; `form_name` tells them apart, `form_page` and the `/tak/<side>` address tell the pages apart) and `contact_click` as key events. Register the parameters you want in reports under Admin → Custom definitions (event scope): `page_type`, `section`, `button`, `element_type`, `method`, `click_type`, `popup`, `popup_type`, `popup_name`, `addon`, `faq_question`, `step`, `step_name`, `choice_group`, `choice`, `choice_action`, `field_name`, `form_name`, `form_page`, `segment`, `previous`, `segment_source`, `nudge`, `nudge_type`, `via`, `fag`, `design`, `theme`, `trigger`, `contact_method`, `contact_time`, `metric_name`, `metric_rating`, `copied_type`, `input`, `ad_click`, `meta_consent`, and the metrics `seconds` (seconds) and `metric_value`. `link_text`, `link_url`, `link_domain`, `outbound` and `percent_scrolled` are built in.
+
+## Google Ads conversions (only with consent)
+
+`assets/js/meta-pixel.js` also runs Google Ads, behind the same question. Fill in `ADS_ID` (`AW-…`) and `ADS_LEAD_LABEL`
+(Google Ads → Mål → Konverteringer → the lead conversion → Tagopsætning → "Brug Google-tag"; optional `ADS_CONTACT_LABEL` for
+phone/sms/mail clicks). Then a yes loads Google's tag (ads only, `analytics_storage` denied, so no Google Analytics cookies),
+which keeps the gclid in a first-party cookie, and every `generate_lead` (both forms) is sent as a conversion with its value in DKK.
+The stored choice is `all` (Meta + Google), `granted` (a yes from before Google Ads: asked once more while `ADS_ID` is set) or
+`denied`; `page_view` → `meta_consent` is `ja-google`, `ja`, `nej` or `ikke-valgt`. While `ADS_ID` is empty nothing from Google loads
+and the cookie box only names Meta. The privacy page describes Google Ads (`/privatliv#google-ads`).
 
 ## Meta Pixel and Conversions API (only with consent)
 
