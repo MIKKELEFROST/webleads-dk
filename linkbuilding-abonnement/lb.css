@@ -44,10 +44,12 @@ a:hover { color: var(--accent); }
 /* Header */
 .top { position: sticky; top: 0; z-index: 20; background: rgba(251,250,248,.86); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
 .top__in { display: flex; align-items: center; gap: 24px; height: 68px; }
-.logo { display: inline-flex; align-items: center; gap: 9px; font-family: var(--display); font-weight: 800; font-size: 21px; letter-spacing: -.03em; text-decoration: none; color: var(--ink); }
+.logo { display: inline-flex; align-items: center; gap: .32em; font-family: var(--display); font-weight: 800; font-size: 21px; letter-spacing: -.045em; line-height: 1; text-decoration: none; color: var(--ink); }
+.logo__icon { width: 1.12em; height: 1.12em; flex-shrink: 0; }
 .logo:hover { color: var(--ink); }
 .dot { color: var(--accent); }
-.logo__sub { font-weight: 500; color: var(--muted); }
+.logo__tag { font-family: var(--body); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); border: 1px solid currentColor; border-radius: 999px; padding: 4px 9px; margin-left: 4px; }
+@media (max-width: 420px) { .logo__tag { display: none; } }
 .nav { display: flex; gap: 26px; margin-left: auto; font-weight: 500; font-size: 15px; }
 .nav a { text-decoration: none; color: var(--muted); }
 .nav a:hover { color: var(--ink); }
