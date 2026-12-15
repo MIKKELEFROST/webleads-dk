@@ -188,6 +188,16 @@
   ],
   "rewrites": [
     {
+      "source": "/:path((?!assets/|api/|favicon\\.ico|linkbuilding-abonnement/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "linkbuilding.webleads.dk"
+        }
+      ],
+      "destination": "/linkbuilding-abonnement/:path"
+    },
+    {
       "source": "/tak/:side([a-z0-9-]+)",
       "destination": "/tak"
     },
