@@ -172,7 +172,7 @@ const EKSEMPLER = [
     const k = +n.value, art = skriv.checked ? 299 : 0;
     const total = 999 + art * k;
     out.textContent = k;
-    n.style.setProperty('--p', ((k - 1) / 9 * 100) + '%');
+    n.style.setProperty('--p', ((k - 1) / 49 * 100) + '%');
     prLink.textContent = kr(Math.round(total / k * 100) / 100);
     iAlt.textContent = kr(total);
     bump(prLink); bump(iAlt);
