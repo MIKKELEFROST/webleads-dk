@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linkbuilding-abonnement: links fra danske sider til fast pris | Webleads</title>
-<meta name="description" content="Få adgang til et netværk af danske hjemmesider, hvor du kan lægge links til din egen side. Fast pris hver måned. Skriv artiklen selv, eller lad os skrive den.">
+<meta name="description" content="Links fra over 1.000 danske hjemmesider for 999 kr. om måneden. Op til 10 links, data på hver side og ingen binding. Skriv artiklen selv, eller lad os skrive den.">
 <!-- UDKAST: siden er ikke klar til Google, før priser og tal er sat. Fjern noindex, når Mikkel har godkendt. -->
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://linkbuilding.webleads.dk/">
@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/linkbuilding-abonnement/lb.css?v=20261215a">
+<link rel="stylesheet" href="/linkbuilding-abonnement/lb.css?v=20261215b">
 </head>
 <body>
 <a class="skip" href="#indhold">Spring til indhold</a>
@@ -49,15 +49,16 @@
     <div class="wrap hero__in">
       <p class="kicker">Linkbuilding-abonnement</p>
       <h1 class="h1">Links fra danske sider.<br><span class="hot">Fast pris</span> hver måned.</h1>
-      <p class="lead">Få adgang til <b><span class="ph" title="Mikkel: antal sider i netværket">[antal]</span> danske hjemmesider</b>, hvor du kan lægge links til din egen side. Skriv artiklen selv, eller lad os skrive den.</p>
+      <p class="lead">Få adgang til <b>1.000+ danske hjemmesider</b>, hvor du kan lægge links til din egen side. Skriv artiklen selv, eller lad os skrive den.</p>
       <div class="hero__cta">
-        <a href="#tilmeld" class="btn">Tilmeld for <span class="ph" title="Mikkel: pris pr. måned ekskl. moms">[pris]</span> kr./md.</a>
+        <a href="#tilmeld" class="btn">Tilmeld for 999 kr./md.</a>
         <a href="#siderne" class="btn btn--ghost">Se siderne</a>
       </div>
+      <p class="hero__trust"><span>✓ Ingen binding</span><span>✓ Adgang inden for 24 timer</span><span>✓ Danske sider med data</span></p>
       <ul class="hero__facts">
-        <li><b><span class="ph" title="Mikkel: antal sider">[antal]</span></b><span>danske sider</span></li>
-        <li><b>Op til <span class="ph" title="Mikkel: links pr. måned">[links]</span></b><span>links om måneden</span></li>
-        <li><b>Data</b><span>på hver eneste side</span></li>
+        <li><b>1.000+</b><span>danske sider</span></li>
+        <li><b>Op til 10</b><span>links om måneden</span></li>
+        <li><b>99,90 kr.</b><span>pr. link, når du bruger alle 10</span></li>
       </ul>
     </div>
   </section>
@@ -155,18 +156,27 @@
       <div>
         <p class="kicker">Pris</p>
         <h2 class="h2">Én pris. <span class="dim">Hver måned.</span></h2>
-        <p class="sec__lead">Alle priser er ekskl. moms.</p>
+        <p class="sec__lead">Alle priser er ekskl. moms. Jo flere links du bruger, jo billigere bliver hvert link.</p>
+        <div class="calc" id="calc">
+          <label class="calc__label" for="n">Links om måneden <output id="nOut">10</output></label>
+          <input type="range" id="n" min="1" max="10" value="10" step="1">
+          <label class="calc__toggle"><input type="checkbox" id="skriv"> <span>Vi skriver artiklerne (299 kr. pr. stk.)</span></label>
+          <div class="calc__out">
+            <div><span>Pr. link</span><b id="prLink">99,90 kr.</b></div>
+            <div><span>I alt pr. måned</span><b id="iAlt">999 kr.</b></div>
+          </div>
+        </div>
       </div>
       <div class="price">
         <p class="price__name">Linkbuilding-abonnement</p>
-        <p class="price__num"><span class="ph ph--dark" title="Mikkel: pris pr. måned">[pris]</span> <small>kr./md.</small></p>
+        <p class="price__num">999 <small>kr./md.</small></p>
         <ul class="price__list">
-          <li>Adgang til <span class="ph ph--dark" title="Mikkel: antal sider">[antal]</span> danske sider</li>
-          <li>Op til <span class="ph ph--dark" title="Mikkel: links pr. måned">[links]</span> links om måneden</li>
+          <li>Adgang til 1.000+ danske sider</li>
+          <li>Op til 10 links om måneden</li>
           <li>Emne, autoritet og trafik på hver side</li>
           <li>Oversigt over alle dine links</li>
-          <li>Artikler skrevet af os: <span class="ph ph--dark" title="Mikkel: pris pr. artikel">[pris]</span> kr. pr. stk.</li>
-          <li><span class="ph ph--dark" title="Mikkel: binding og opsigelse">[binding og opsigelse]</span></li>
+          <li>Artikler skrevet af os: 299 kr. pr. stk.</li>
+          <li>Ingen binding. Opsig til udgangen af måneden</li>
         </ul>
         <a href="#tilmeld" class="btn btn--block">Tilmeld dig</a>
       </div>
@@ -181,7 +191,7 @@
         <h2 class="h2">Gode links <span class="dim">kræver gode regler.</span></h2>
       </div>
       <ul class="rules">
-        <li><b>Artikler på mindst <span class="ph" title="Mikkel: minimum antal ord">[ord]</span> ord</b> med højst <span class="ph" title="Mikkel: maks links pr. artikel">[antal]</span> links i hver.</li>
+        <li><b>Artikler på mindst 500 ord</b> med højst 2 links i hver.</li>
         <li><b>Vi læser alt igennem</b>, før det kommer på en side.</li>
         <li><b>Ikke tilladt:</b> spil, lån, piller, sex, våben og andet, der ikke hører hjemme på en almindelig dansk side.</li>
         <li><b>Du står for indholdet</b>, du selv skriver, og at det følger dansk lov, også markedsføringsloven.</li>
@@ -203,19 +213,27 @@
         </details>
         <details>
           <summary>Hvordan virker abonnementet?</summary>
-          <p>Du betaler en fast pris hver måned og får adgang til listen over sider. Du vælger selv, hvor og hvornår du lægger dine links, op til <span class="ph" title="Mikkel: links pr. måned">[links]</span> om måneden.</p>
+          <p>Du betaler en fast pris hver måned og får adgang til listen over sider. Du vælger selv, hvor og hvornår du lægger dine links, op til 10 om måneden.</p>
         </details>
         <details>
           <summary>Skal jeg selv skrive artiklerne?</summary>
-          <p>Det kan du. Du kan også bestille dem hos os til <span class="ph" title="Mikkel: pris pr. artikel">[pris]</span> kr. pr. artikel ekskl. moms. Du giver os siden, søgeordet og ankerteksten.</p>
+          <p>Det kan du. Du kan også bestille dem hos os til 299 kr. pr. artikel ekskl. moms. Du giver os siden, søgeordet og ankerteksten.</p>
         </details>
         <details>
           <summary>Hvor længe bliver linkene liggende?</summary>
-          <p><span class="ph" title="Mikkel: hvad sker der med links efter opsigelse?">[svar fra Mikkel]</span></p>
+          <p>Dine links bliver liggende i mindst 12 måneder, også hvis du stopper dit abonnement.</p>
         </details>
         <details>
           <summary>Kan jeg opsige?</summary>
-          <p><span class="ph" title="Mikkel: binding og opsigelse">[svar fra Mikkel]</span></p>
+          <p>Ingen binding. Opsig til udgangen af måneden</p>
+        </details>
+        <details>
+          <summary>Hvilke sider er med?</summary>
+          <p>Over 1.000 danske hjemmesider: blogs, magasiner og nichesider om alt fra bolig og mad til sport, biler og business. Listen vokser hele tiden, og du ser emne, autoritet og trafik for hver side.</p>
+        </details>
+        <details>
+          <summary>Hvad hvis jeg ikke bruger alle 10 links?</summary>
+          <p>Så betaler du stadig 999 kr. for måneden. Ubrugte links følger ikke med til næste måned, så brug dem eller sæt tempoet ned. Du kan også opsige.</p>
         </details>
         <details>
           <summary>Lover I en bedre placering på Google?</summary>
@@ -236,7 +254,7 @@
         <p class="kicker">Tilmeld</p>
         <h2 class="h2">Klar til <span class="hot">flere links?</span></h2>
         <p class="sec__lead">Udfyld formularen. Vi sender en faktura og din adgang inden for 24 timer.</p>
-        <p class="tilmeld__price"><span class="ph" title="Mikkel: pris pr. måned">[pris]</span> kr./md. ekskl. moms</p>
+        <p class="tilmeld__price">999 kr./md. ekskl. moms</p>
       </div>
       <form class="form" id="form" novalidate>
         <div class="row2">
@@ -264,12 +282,23 @@
     <div class="wrap">
       <details class="terms">
         <summary>Betingelser</summary>
-        <p class="ph ph--block" title="Mikkel: betingelser">[Betingelser skal skrives: betaling, binding og opsigelse, hvad der sker med links efter opsigelse, regler for indhold, og at listen ikke må deles med andre.]</p>
+        <ol class="terms__list">
+          <li><b>Pris og betaling.</b> 999 kr. pr. måned ekskl. moms, betalt forud. Den første faktura dækker resten af tilmeldingsmåneden, derefter kommer en faktura den 1. i hver måned. Artikler, vi skriver, koster 299 kr. ekskl. moms pr. stk. og kommer på næste faktura.</li>
+          <li><b>Binding og opsigelse.</b> Ingen binding. Du kan opsige når som helst på hej@webleads.dk, og abonnementet løber til udgangen af den betalte måned.</li>
+          <li><b>Links.</b> Du kan lægge op til 10 links om måneden. Ubrugte links følger ikke med til næste måned. Publicerede links bliver liggende i mindst 12 måneder, også efter opsigelse.</li>
+          <li><b>Indhold.</b> Artikler skal være på mindst 500 ord med højst 2 links. Vi læser alt igennem og kan afvise indhold, der ikke lever op til reglerne. Spil, lån, piller, sex og våben er ikke tilladt.</li>
+          <li><b>Ansvar.</b> Du står for, at dit eget indhold følger dansk lov, herunder markedsføringsloven og ophavsretten. Vi kan ikke love placeringer på Google.</li>
+          <li><b>Listen.</b> Listen over sider er kun til dig og må ikke deles med andre.</li>
+          <li><b>Fortrydelsesret.</b> Abonnementet er for virksomheder, så der er ingen fortrydelsesret.</li>
+        </ol>
+        <p class="terms__note">Udkast til betingelser. Gennemgås før lancering.</p>
       </details>
     </div>
   </section>
 
 </main>
+
+<a href="#tilmeld" class="sticky" id="sticky" aria-hidden="true" tabindex="-1"><span><b>999 kr./md.</b> Ingen binding</span><span class="sticky__btn">Tilmeld</span></a>
 
 <footer class="foot">
   <div class="wrap foot__in">
@@ -278,6 +307,6 @@
   </div>
 </footer>
 
-<script src="/linkbuilding-abonnement/lb.js?v=20261215a" defer></script>
+<script src="/linkbuilding-abonnement/lb.js?v=20261215b" defer></script>
 </body>
 </html>

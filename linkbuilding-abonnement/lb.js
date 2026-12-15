@@ -159,3 +159,33 @@ const EKSEMPLER = [
     } finally { btn.disabled = false; }
   });
 })();
+
+/* ---------- Price per link ---------- */
+(() => {
+  const n = document.getElementById('n');
+  if (!n) return;
+  const skriv = document.getElementById('skriv'), out = document.getElementById('nOut');
+  const prLink = document.getElementById('prLink'), iAlt = document.getElementById('iAlt');
+  const kr = v => v.toLocaleString('da-DK', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' kr.';
+  const bump = el => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
+  const calc = () => {
+    const k = +n.value, art = skriv.checked ? 299 : 0;
+    const total = 999 + art * k;
+    out.textContent = k;
+    n.style.setProperty('--p', ((k - 1) / 9 * 100) + '%');
+    prLink.textContent = kr(Math.round(total / k * 100) / 100);
+    iAlt.textContent = kr(total);
+    bump(prLink); bump(iAlt);
+  };
+  n.addEventListener('input', calc); skriv.addEventListener('change', calc);
+})();
+
+/* ---------- Sticky sign-up bar on phones: shown between the hero and the form ---------- */
+(() => {
+  const bar = document.getElementById('sticky'), hero = document.querySelector('.hero'), form = document.getElementById('tilmeld');
+  if (!bar || !('IntersectionObserver' in window)) return;
+  let heroVis = true, formVis = false;
+  const set = () => { const on = !heroVis && !formVis; bar.classList.toggle('on', on); bar.setAttribute('aria-hidden', !on); bar.tabIndex = on ? 0 : -1; };
+  new IntersectionObserver(([e]) => { heroVis = e.isIntersecting; set(); }).observe(hero);
+  new IntersectionObserver(([e]) => { formVis = e.isIntersecting; set(); }).observe(form);
+})();
