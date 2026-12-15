@@ -7,9 +7,24 @@
 // Every event goes to Meta twice with the same event id: from the browser (fbq) and from
 // our server through /api/meta (Conversions API), so ad blockers do not lose it and Meta
 // counts it once. The Lead is sent from /api/contact instead, with e-mail and name hashed.
+//
+// Google Ads conversion tracking uses the same question. Once ADS_ID and ADS_LEAD_LABEL are filled in
+// (Google Ads → Mål → Konverteringer → the conversion → Tagopsætning → "Brug Google-tag": AW-… and the
+// label after the slash), a yes also loads Google's tag, which keeps the ad click (gclid) in a first-party
+// cookie, and every generate_lead is sent to Google Ads as a conversion. Until then nothing from Google
+// loads and the question only names Meta. Both values are public (they are in every page's tag anyway).
 
 const PIXEL_ID = '2323320305173396';
 const KEY = 'wl-meta-consent';
+// Google Ads (see the top). Empty = off.
+const ADS_ID = '';            // 'AW-123456789'
+const ADS_LEAD_LABEL = '';    // the label of the lead conversion, e.g. 'AbCdEfGhIjKlMnOp'
+const ADS_CONTACT_LABEL = ''; // optional: a separate conversion for clicks on phone, sms and mail
+const ads = /^AW-\d+$/.test(ADS_ID);
+// The stored choice: 'granted' = yes to Meta (the question before Google Ads), 'all' = yes to Meta and
+// Google Ads, 'denied' = no. A yes from before Google Ads is asked again once, when Google Ads is on.
+const metaOk = c => c === 'granted' || c === 'all';
+const adsOk = c => ads && c === 'all';
 const optOut = navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1';
 
 const read = () => { try { return localStorage.getItem(KEY); } catch (x) { return null; } };
@@ -17,6 +32,7 @@ const save = v => { try { localStorage.setItem(KEY, v); } catch (x) { /* private
 const uid = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
 
 let on = false;
+let gOn = false;
 
 /* -------- Server copy (Conversions API) -------- */
 
@@ -62,6 +78,7 @@ const FROM_GA = {
   bestil_step: p => ['BestilStep', { step: p.step, name: p.name }, true]
 };
 export function fromAnalytics(name, params = {}) {
+  if (gOn) googleFromAnalytics(name, params);
   const map = FROM_GA[name];
   if (!map || !on) return;
   const m = map(params);
@@ -70,6 +87,44 @@ export function fromAnalytics(name, params = {}) {
 
 // The banner's own statistics go to GA4 through analytics.js (no import, so no loop between the files)
 const ga = (name, params) => document.dispatchEvent(new CustomEvent('wl:track', { detail: { name, params } }));
+
+/* -------- Google Ads (only with consent, only when ADS_ID is set) -------- */
+
+function gtag() { window.dataLayer.push(arguments); }
+function grantGoogle() {
+  if (!ads) return;
+  gOn = true;
+  window.dataLayer = window.dataLayer || [];
+  if (window.wlGtag) { gtag('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' }); return; }
+  window.wlGtag = true;
+  // Ads only: no Google Analytics from the browser (our statistics go through /api/collect without cookies)
+  gtag('consent', 'default', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'denied' });
+  gtag('js', new Date());
+  gtag('config', ADS_ID);
+  const s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ADS_ID;
+  document.head.appendChild(s);
+}
+function revokeGoogle() {
+  gOn = false;
+  if (window.wlGtag) gtag('consent', 'update', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+  // Remove the cookies Google's tag sets on our own domain
+  const host = location.hostname.replace(/^www\./, '');
+  for (const name of ['_gcl_au', '_gcl_aw', '_gcl_gb', '_gcl_dc', '_gcl_gs']) {
+    for (const domain of ['', host, '.' + host]) document.cookie = `${name}=; Max-Age=0; path=/${domain ? '; domain=' + domain : ''}`;
+  }
+}
+// A lead (both forms, counted on /tak/<side> or after "Bestil en hjemmeside") and, if wanted, a contact click
+function googleFromAnalytics(name, p) {
+  try {
+    if (name === 'generate_lead' && ADS_LEAD_LABEL) {
+      gtag('event', 'conversion', { send_to: `${ADS_ID}/${ADS_LEAD_LABEL}`, value: +p.value || 0, currency: 'DKK', transaction_id: uid() });
+    } else if (name === 'contact_click' && ADS_CONTACT_LABEL) {
+      gtag('event', 'conversion', { send_to: `${ADS_ID}/${ADS_CONTACT_LABEL}` });
+    }
+  } catch (x) { /* tracking must never break the page */ }
+}
 
 /* -------- Consent -------- */
 
@@ -131,13 +186,16 @@ function ask(trigger = 'automatisk') {
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-labelledby', 'cc-t');
   el.innerHTML = '<p class="cc__t" id="cc-t">Må vi måle vores annoncer?</p>'
-    + '<p class="cc__p">Vi vil gerne bruge Meta Pixel til at måle vores annoncer på Facebook og Instagram og vise dem til folk, der har besøgt siden. Den sætter cookies og sender data om dit besøg til Meta. Siden virker lige godt uden. <a href="/privatliv#meta">Læs mere</a></p>'
+    + (ads
+      ? '<p class="cc__p">Vi vil gerne bruge Meta Pixel og Google Ads til at måle vores annoncer på Facebook, Instagram og Google og vise dem til folk, der har besøgt siden. De sætter cookies og sender data om dit besøg til Meta og Google. Siden virker lige godt uden. <a href="/privatliv#meta">Læs mere</a></p>'
+      : '<p class="cc__p">Vi vil gerne bruge Meta Pixel til at måle vores annoncer på Facebook og Instagram og vise dem til folk, der har besøgt siden. Den sætter cookies og sender data om dit besøg til Meta. Siden virker lige godt uden. <a href="/privatliv#meta">Læs mere</a></p>')
     + '<div class="cc__b"><button type="button" data-v="denied">Nej tak</button><button type="button" data-v="granted">Ja tak</button></div>';
   el.addEventListener('click', e => {
     const b = e.target.closest('button[data-v]'); if (!b) return;
     ga('consent_choice', { choice: b.dataset.v === 'granted' ? 'ja' : 'nej', trigger, seconds: Math.round((performance.now() - shown) / 1000) });
-    save(b.dataset.v);
-    if (b.dataset.v === 'granted') grant(); else revoke();
+    const yes = b.dataset.v === 'granted';
+    save(yes ? (ads ? 'all' : 'granted') : 'denied');
+    if (yes) { grant(); grantGoogle(); } else { revoke(); revokeGoogle(); }
     el.classList.remove('is-in');
     setTimeout(() => el.remove(), 350);
   });
@@ -149,8 +207,13 @@ function ask(trigger = 'automatisk') {
 const draft = !!document.querySelector('[data-draft]');
 const choice = read();
 if (draft) { /* no pixel and no question */ }
-else if (choice === 'granted') grant();
-else if (!choice && !optOut) setTimeout(ask, document.querySelector('[data-loader]') ? 2800 : 600);
+else {
+  if (metaOk(choice)) grant();
+  if (adsOk(choice)) grantGoogle();
+  // Not asked yet, or a yes from before Google Ads (asked once more, so the yes covers Google too)
+  const again = choice === 'granted' && ads;
+  if ((!choice && !optOut) || again) setTimeout(ask, document.querySelector('[data-loader]') ? 2800 : 600);
+}
 
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-consent-open]');
