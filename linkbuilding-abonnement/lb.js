@@ -79,40 +79,44 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   requestAnimationFrame(draw);
 })();
 
-/* ---------- The example list ---------- */
-const EKSEMPLER = [
-  ['bolig', 'Bolig', 34, 4200], ['hav', 'Bolig', 21, 1800], ['løb', 'Sport', 28, 3100], ['cykel', 'Sport', 19, 950],
-  ['mad', 'Mad', 37, 8600], ['bage', 'Mad', 24, 2400], ['rejse', 'Rejser', 31, 5200], ['ferie', 'Rejser', 17, 700],
-  ['tech', 'IT & Tech', 29, 3900], ['gamer', 'IT & Tech', 22, 2700], ['bil', 'Biler', 26, 3300], ['mc', 'Biler', 15, 600],
-  ['mode', 'Livsstil', 27, 4100], ['beauty', 'Livsstil', 20, 1500], ['hund', 'Dyr', 23, 2900], ['kat', 'Dyr', 18, 1200],
-  ['iværk', 'Business', 33, 2600], ['penge', 'Business', 25, 1900], ['børn', 'Familie', 30, 4800], ['skole', 'Familie', 16, 800]
-].map(([pre, emne, dr, trafik]) => ({ pre, emne, dr, trafik }));
+/* ---------- The example list: 60 made-up sites (masked domains, invented numbers) ---------- */
+const EMNER = { Bolig: ['bolig', 'hjem', 'hav', 'indret'], Mad: ['mad', 'bage', 'opskrift', 'vin'], Sport: ['løb', 'cykel', 'fitness', 'golf'],
+  Rejser: ['rejse', 'ferie', 'storby'], 'IT & Tech': ['tech', 'gamer', 'gadget', 'kode'], Biler: ['bil', 'mc', 'elbil'], Livsstil: ['mode', 'beauty', 'stil', 'kaffe'],
+  Dyr: ['hund', 'kat', 'hest'], Business: ['iværk', 'penge', 'ledelse', 'salg'], Familie: ['børn', 'skole', 'gravid', 'familie'], Sundhed: ['sund', 'yoga', 'søvn'], Byggeri: ['byg', 'renover', 'tag'] };
+const TYPER = ['Blog', 'Magasin', 'Nicheside'];
+let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+const EKSEMPLER = Object.entries(EMNER).flatMap(([emne, pres]) => pres.map(pre => {
+  const dr = Math.round(12 + rnd() * 30);
+  return { pre, emne, dr, trafik: Math.round((dr * 120 + rnd() * 4000) / 50) * 50, type: TYPER[Math.floor(rnd() * 3)] };
+})).concat(Object.entries(EMNER).flatMap(([emne, pres]) => pres.slice(0, 1).map(p => ({ pre: p + 'guide', emne, dr: Math.round(15 + rnd() * 25), trafik: Math.round(rnd() * 60) * 100 + 400, type: TYPER[Math.floor(rnd() * 3)] }))));
 
 (() => {
   const rowsEl = document.getElementById('rows');
   if (!rowsEl) return;
-  const q = document.getElementById('q'), chipsEl = document.getElementById('chips'), countEl = document.getElementById('count');
-  const emner = ['Alle', ...new Set(EKSEMPLER.map(e => e.emne))];
-  let valgt = 'Alle', sort = 'dr';
+  const q = document.getElementById('q'), chipsEl = document.getElementById('chips'), countEl = document.getElementById('count'), more = document.getElementById('more');
+  const emner = ['Alle', ...Object.keys(EMNER)];
+  let valgt = 'Alle', sort = 'dr', shown = 10;
   chipsEl.innerHTML = emner.map(e => `<button type="button" class="chip" aria-pressed="${e === valgt}">${e}</button>`).join('');
   const fmt = n => n.toLocaleString('da-DK');
   const render = () => {
     const s = q.value.trim().toLowerCase();
     const list = EKSEMPLER
-      .filter(e => (valgt === 'Alle' || e.emne === valgt) && (!s || e.emne.toLowerCase().includes(s) || e.pre.includes(s)))
+      .filter(e => (valgt === 'Alle' || e.emne === valgt) && (!s || e.emne.toLowerCase().includes(s) || e.pre.includes(s) || e.type.toLowerCase().includes(s)))
       .sort((a, b) => b[sort] - a[sort]);
-    rowsEl.innerHTML = list.length ? list.map((e, i) => `
-      <div class="tr" role="row" style="animation-delay:${Math.min(i, 12) * 35}ms">
+    rowsEl.innerHTML = list.length ? list.slice(0, shown).map((e, i) => `
+      <div class="tr" role="row" style="animation-delay:${Math.min(i % 10, 9) * 35}ms">
         <span class="dom" role="cell">${e.pre}<em>•••••</em>.dk</span>
         <span role="cell"><span class="emne">${e.emne}</span></span>
+        <span class="type" role="cell">${e.type}</span>
         <span class="dr" role="cell">${e.dr}<span class="dr__bar" aria-hidden="true"><span style="width:${e.dr * 2}%"></span></span></span>
         <span role="cell">${fmt(e.trafik)}</span>
       </div>`).join('') : '<p class="empty">Ingen eksempler passer. Prøv et andet ord.</p>';
     countEl.textContent = list.length;
+    more.hidden = list.length <= shown;
   };
   chipsEl.addEventListener('click', ev => {
     const b = ev.target.closest('.chip'); if (!b) return;
-    valgt = b.textContent;
+    valgt = b.textContent; shown = 10;
     chipsEl.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b));
     render();
   });
@@ -121,8 +125,25 @@ const EKSEMPLER = [
     document.querySelectorAll('[data-sort]').forEach(o => o.setAttribute('aria-pressed', o === b));
     render();
   }));
-  q.addEventListener('input', render);
+  more.addEventListener('click', () => { shown += 15; render(); });
+  q.addEventListener('input', () => { shown = 10; render(); });
   render();
+})();
+
+/* ---------- Count-up numbers and the usage ring, when they come into view ---------- */
+(() => {
+  const els = document.querySelectorAll('[data-count], .ring');
+  if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('on')); return; }
+  const io = new IntersectionObserver(entries => entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    const el = en.target; io.unobserve(el); el.classList.add('on');
+    if (!el.dataset.count || reduce) return;
+    const to = +el.dataset.count, suf = el.dataset.suffix || '', t0 = performance.now(), d = 1400;
+    const tick = t => { const k = Math.min((t - t0) / d, 1), v = Math.round(to * (1 - (1 - k) ** 3));
+      el.textContent = v.toLocaleString('da-DK') + suf; if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }), { threshold: .4 });
+  els.forEach(e => io.observe(e));
 })();
 
 /* ---------- Sign-up ---------- */
