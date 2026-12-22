@@ -26,7 +26,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SHOP = arg('--shopping', join(ROOT, '..', 'webleads-css-shopping')), ONLY = (arg('--only', '') || '').split(',').filter(Boolean), VIS = process.argv.includes('--vis');
 const TMP = join(tmpdir(), 'webleads-tracking'); mkdirSync(TMP, { recursive: true });
 const GA = 'G-RMB6GL0B9C', UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
-const shop = existsSync(join(SHOP, 'public', 'app.js'));
+// Webleads Shopping as built files, served by the same rules as on Vercel (scripts/serve.mjs in that repo)
+const shop = existsSync(join(SHOP, 'dist', 'index.html')) && await import(join(SHOP, 'scripts', 'serve.mjs'));
+if (!shop) console.log('Uden shopping: kør npm run build i webleads-css-shopping, så er den også med.');
 
 /* ---- What the outside services get ---- */
 const log = []; // { who: 'ga' | 'mp' | 'fb' | 'capi' | 'mail' | 'andet', visitor, … }
@@ -65,7 +67,7 @@ const server = https.createServer({ key: readFileSync(key), cert: readFileSync(c
   if (/google-analytics\.com$|analytics\.google\.com$/.test(host) || url.pathname === '/g/collect') {
     for (const line of (body ? body.split(/\r?\n/) : [''])) {
       const o = Object.fromEntries([...url.searchParams, ...new URLSearchParams(line)]);
-      if (o.en) log.push({ who: 'ga', ip, host, name: o.en, cid: o.cid, sid: o.sid, dl: o.dl, dr: o.dr || '', gcs: o.gcs, start: o._ss === '1', items: Object.keys(o).filter(k => /^pr\d+$/.test(k)).map(k => o[k]), p: { ...Object.fromEntries(Object.entries(o).filter(([k]) => /^epn?\./.test(k)).map(([k, v]) => [k.replace(/^epn?\./, ''), v])), ...(o.cu ? { currency: o.cu } : {}) } });
+      if (o.en) log.push({ who: 'ga', ip, host, name: o.en, cid: o.cid, sid: o.sid, dl: o.dl, dt: o.dt, dr: o.dr || '', gcs: o.gcs, start: o._ss === '1', items: Object.keys(o).filter(k => /^pr\d+$/.test(k)).map(k => o[k]), p: { ...Object.fromEntries(Object.entries(o).filter(([k]) => /^epn?\./.test(k)).map(([k, v]) => [k.replace(/^epn?\./, ''), v])), ...(o.cu ? { currency: o.cu } : {}) } });
     }
     return end(204);
   }
@@ -86,21 +88,10 @@ const server = https.createServer({ key: readFileSync(key), cert: readFileSync(c
     return visitor.run(ip, () => run({ method: req.method, headers: req.headers, query: Object.fromEntries(url.searchParams), body: type.includes('json') ? json(body) : body, socket: req.socket }, res));
   }
   if (site === 'web' && /^\/tak\/[a-z0-9-]+$/.test(path)) path = '/tak';
-  if (site === 'shop' && (await shopFn(path, url, end))) return;
-  const f = file(site === 'shop' ? join(SHOP, 'public') : ROOT, path);
+  if (site === 'shop') { const a = shop.answer(url); return end(a.status, a.body, a.headers); }
+  const f = file(ROOT, path);
   return f ? end(200, readFileSync(f), { 'Content-Type': types[extname(f)] || 'application/octet-stream' }) : end(404, '404');
 });
-// The product and category pages on Webleads Shopping are made by a function (api/page.mjs in that repo, after
-// `npm run build` there)
-let pages = null;
-async function shopFn(path, url, end) {
-  const f = join(SHOP, 'api', 'page.mjs');
-  if (!existsSync(f) || !/^(\/(se|no|fi|nl))?\/(p|k)(\/|$)/.test(path)) return false;
-  pages = pages || await import(f);
-  const r = pages.render(path, url.searchParams);
-  end(r.status, r.html || '', { 'Content-Type': 'text/html; charset=utf-8', ...(r.location ? { Location: r.location } : {}) });
-  return true;
-}
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const proxy = http.createServer((req, res) => { res.writeHead(502); res.end(); }).on('connect', (req, sock) => {
   const up = net.connect(server.address().port, '127.0.0.1', () => { sock.write('HTTP/1.1 200 OK\r\n\r\n'); up.pipe(sock); sock.pipe(up); });
@@ -264,7 +255,9 @@ visit('bestil', {}, async ({ page, ok, mine, answer, go, leave }) => {
     await leave();
   });
 if (shop) {
-  const id = json(readFileSync(join(SHOP, 'public', 'data', 'products.json'), 'utf8')).products.find(p => p.o.length > 1 && p.a).id;
+  // One product with a page of its own, and one that shares the empty page and is drawn in the browser
+  const products = json(readFileSync(join(SHOP, 'public', 'data', 'products.json'), 'utf8')).products.filter(p => p.a), own = p => existsSync(join(SHOP, 'dist', 'p', p.id));
+  const id = products.find(own).id, other = products.find(p => !own(p));
   const card = '[data-grid] .card', toShop = '[data-modal-body] .offer .btn';
   visit('shop-ja', {}, async ({ page, ok, mine, count, box, answer, go, leave }) => {
     await go(S + '/', 'https://www.google.com/'); await box();
@@ -292,6 +285,9 @@ if (shop) {
     ok('klik til butikken er også talt her', ga('shop_click').length === 2 && ga('shop_click')[1].p.item_id === id, ga('shop_click').length);
     await page.click('.crumbs a:nth-child(3)'); await page.waitForURL(/\/k\//); await wait(6500);
     ok('kategorien er talt', ga('page_view').at(-1).p.page_type === 'shopping_kategori', ga('page_view').at(-1).p.page_type);
+    await go(S + '/p/' + other.id); await page.waitForSelector('.offer .btn'); await wait(6500);
+    const pv = ga('page_view').at(-1), vi = ga('view_item').at(-1);
+    ok('en vare, der tegnes i browseren, er talt med sin egen titel', pv.dl === S + '/p/' + other.id && pv.p.page_type === 'shopping_vare' && pv.dt.startsWith(other.t.slice(0, 20)) && vi.p.item_id === other.id && ga('view_item').length === 3, [pv.dl, pv.dt, pv.p.page_type, vi.p.item_id]);
     ok('det hele er ét besøg', new Set(mine('ga').map(e => e.sid)).size === 1);
     ok('intet er talt på serveren også', !mine('mp').length, mine('mp').map(e => e.name));
     await leave();
