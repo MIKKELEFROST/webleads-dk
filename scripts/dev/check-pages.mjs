@@ -4,7 +4,7 @@
 // phone and saves a screenshot of it.
 //
 //   node scripts/dev/server.mjs 8790 &                       (or any server with the built site)
-//   node scripts/dev/check-pages.mjs [--click] [--mode desktop|phone|reduce] [--base http://127.0.0.1:8790] [--out /tmp/webleads-check]
+//   node scripts/dev/check-pages.mjs [--click] [--mode desktop|phone|reduce] [--only seo,linkbuilding] [--base http://127.0.0.1:8790] [--out /tmp/webleads-check]
 //
 // Needs Playwright with Chromium (preinstalled in the cloud sessions). Google Fonts are fetched once and
 // served from memory, /api/ is answered with 204, and the cookie box is hidden.
@@ -20,7 +20,8 @@ mkdirSync(OUT, { recursive: true });
 const pw = await import('playwright').catch(() => import('/opt/node22/lib/node_modules/playwright/index.mjs'));
 const { chromium, devices } = pw.default || pw;
 
-const PAGES = ['/', '/resultater', '/abonnement', ...services.map(s => '/services/' + s.slug)]; // /abonnement is linkbuilding.webleads.dk
+const ONLY = arg('--only', '').split(',').filter(Boolean);
+const PAGES = ['/', '/resultater', '/abonnement', ...services.map(s => '/services/' + s.slug)].filter(p => !ONLY.length || ONLY.includes(p.split('/').pop() || 'forside')); // /abonnement is linkbuilding.webleads.dk
 const fonts = new Map();
 const b = await chromium.launch(), rep = [];
 let bad = 0;

@@ -30,6 +30,7 @@ open work; README.md explains how the site is built.
   there as `eksempelCases` for the format only. Customers on the front page band and the results wall are the
   real ones in `scripts/services/partnere.mjs`.
 - Prices: only the ones Mikkel has set. A service without one says "Fast pris efter en snak" (`price: null`).
+- Linkbuilding: never promise a ranking, and never call a link safe or without risk.
 - Google CSS: follow `scripts/services/showcase/google-css-fakta.md` word for word ("op til 20%" always with the
   estimate sentence, no "rabat", no "garanteret", no "Ingen binding").
 
@@ -42,7 +43,7 @@ open work; README.md explains how the site is built.
 | Advertising | First channel 8.000 kr./md., each extra 5.000 kr./md. Google Ads + Google Shopping Ads count as one channel (8.000 together). Channels: Google, Meta, LinkedIn, TikTok, Snapchat, Pinterest, YouTube, Bing, Reddit, ChatGPT | `content.js` `KANAL`, `kanalPriser` |
 | Monthly, 8.000 kr./md. | Organic Instagram, Facebook and TikTok, e-mail marketing, markedspladser, affiliate and influencer marketing | `data.mjs`, `content.js` `priser` |
 | By the hour, 995 kr. | SEO, Lokal SEO, linkbuilding, GEO, CRO, tracking | `content.js` `SEO_TIMER`, `priser` |
-| Linkbuilding subscription | 999 kr./md. for up to 50 links on 1.000+ Danish sites (Mikkel). Our suggestions, not approved yet: 299 kr. per article, at least 500 words and at most 2 links, links stay 12 months | `linkbuilding-abonnement/`, `api/linkbuilding.js` |
+| Linkbuilding subscription | 999 kr./md. for up to 50 links on 1.000+ Danish sites (Mikkel). 299 kr. per article, at least 500 words and at most 2 links, links stay 12 months (approved by Mikkel, 22 Dec 2026) | `linkbuilding-abonnement/`, `api/linkbuilding.js` |
 | Google CSS | Free (Mikkel, 9 Nov 2026) through our own CSS, Webleads Shopping (https://shopping.webleads.dk): no subscription, no fee per click | `scripts/services/data.mjs` |
 | Webshop (Shopify) | from 12.995 kr. plus options | `assets/js/show/webshop.js` `PRICES` |
 | Automations | from 4.999 kr. + 499 kr./md. | `content.js` |
@@ -80,9 +81,7 @@ Bump `V` in `scripts/services/lib.mjs` when shared CSS/JS changes. In a showcase
 
 ## Open items (22 Dec 2026)
 
-- linkbuilding.webleads.dk: Mikkel has to approve the promises and the terms. Then remove `noindex` and "Udkast til
-  betingelser" from the page and link to it from `/services/linkbuilding`. The real list of sites replaces `EKSEMPLER`
-  in `lb.js`. Paid links: how they are marked (Google and markedsføringsloven) is his decision.
+- linkbuilding.webleads.dk: the real list of sites replaces `EKSEMPLER` in `lb.js`.
 - All 13 customers have their name, trade and town; Mikkel Branth's site has no logo, so the name is written.
 - Prices for Video and App-udvikling (now "Fast pris efter en snak").
 - Real cases for `/resultater` (numbers and quotes, with the customer's permission).

@@ -117,8 +117,9 @@ A page of its own (Mikkel, 22 Dec 2026), in this repo so it shares the assets, t
 
 - **Files:** `linkbuilding-abonnement/index.html`, `lb.css` and `lb.js` (edited by hand; bump `?v=` in the page when they change), `api/linkbuilding.js` (the sign-up: mail to us, a receipt, and the `Lead` to Meta after a yes), `assets/og/linkbuilding-abonnement.png` (`node scripts/services/og.mjs linkbuilding-abonnement`).
 - **Address:** https://linkbuilding.webleads.dk goes to `/abonnement` on the same host (`redirects` in vercel.json; Vercel looks for files before it looks at `rewrites`, so `/` itself would show the front page of webleads.dk). Every other address on that host goes to webleads.dk, and `/abonnement` on webleads.dk goes to linkbuilding.webleads.dk. On a preview the page is at `/abonnement`.
-- **Prices** (ex. VAT): 999 kr./md., up to 50 links a month, 1.000+ sites (Mikkel). 299 kr. per article we write, at least 500 words and at most 2 links, links stay at least 12 months, access within 24 hours (our suggestions).
-- **Hidden from Google** (`noindex`) and not linked from webleads.dk until Mikkel has approved the promises and the terms ("Udkast til betingelser" at the bottom of the page). The list, the overview and the article are made up and carry the yellow `Eksempel` tag.
+- **Prices** (ex. VAT): 999 kr./md., up to 50 links a month, 1.000+ sites (Mikkel). 299 kr. per article we write, at least 500 words and at most 2 links, links stay at least 12 months, access within 24 hours. The promises, the prices and the terms are approved by Mikkel (22 Dec 2026).
+- **Found from** `/services/linkbuilding` (the line under the price, `band.alt` in data.mjs, and a question) and `sitemap.xml`. The page's structured data is in its `<head>`: change the price there too.
+- **Examples:** the list, the overview and the article are made up and carry the yellow `Eksempel` tag. The real list replaces `EKSEMPLER` in `lb.js`.
 - **Measured** like the rest, plus `search`, `filter_change`, `sort_change`, `load_more`, `calc_change`, `faq_open` and `generate_lead` (`form_name` linkbuilding, 999 kr.).
 
 ## Contact form

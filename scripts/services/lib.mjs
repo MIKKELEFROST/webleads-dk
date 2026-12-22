@@ -640,7 +640,8 @@ export function band(p) {
           ${rest > 0 ? `<div class="sx-band__all" id="sx-band-all" data-band-all><div><ul>
             ${p.items.map(([t, d]) => `<li><span class="check" aria-hidden="true">✓</span><span><b>${esc(t)}</b>${esc(d)}</span></li>`).join('\n            ')}
           </ul></div></div>` : ''}
-          <div class="sx-band__cta">${priceCta('Pris', undefined, p.cta)}</div>
+          <div class="sx-band__cta">${priceCta('Pris', undefined, p.cta)}</div>${b.alt ? `
+          <p class="sx-band__alt">${esc(b.alt[0])} <a href="${esc(b.alt[1])}" data-event="Pris: ${esc(b.alt[2])}">${esc(b.alt[2])} →</a></p>` : ''}
         </div>
       </div>
     </section>`;
