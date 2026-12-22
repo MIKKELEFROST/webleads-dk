@@ -18,6 +18,7 @@ services/<slug>/      One page per service (generated): google-ads, meta-ads, go
 services/index.html   /services: every service on one page (scripts/services/pages/services.mjs)
 services/webshop/     Webshop on Shopify with its price calculator (scripts/services/pages/webshop.mjs)
 resultater/           Customers and reviews (scripts/services/pages/resultater.mjs; customers in partnere.mjs)
+linkbuilding-abonnement/  linkbuilding.webleads.dk: the link subscription, edited by hand (see Linkbuilding subscription)
 viden/                Articles. viden/historien-om-google-css: the history of Google CSS from Froogle to the DMA
                       (scripts/services/pages/google-css-historie.mjs, facts per google-css-fakta.md, sources on the page)
 scripts/services/     data.mjs (all copy for the front page and service pages), build.mjs, og.mjs
@@ -30,6 +31,7 @@ assets/partnere/      Customer logos for the front page band and the results wal
 demo/                 The "Nordvik" sample site that builds itself in "Sådan virker det" (window.__build, window.__set)
 api/contact.js        Vercel function that emails contact-form submissions via Resend
 api/css.js            Vercel function for the sign-up form on shopping.webleads.dk (CSS sign-ups; CORS for that site only)
+api/linkbuilding.js   Vercel function for the sign-up form on linkbuilding.webleads.dk
 api/collect.js        Vercel function that forwards analytics events to GA4
 api/meta.js           Vercel function that passes Meta events on with the Conversions API
 api/bestil.js         Vercel function for "Bestil en hjemmeside" (e-mails the order, returns the draft link)
@@ -82,7 +84,7 @@ Prices: only the ones we sell at (Mikkel, 7 Nov 2026: everything billed by the h
 - On the cards, "+ Tilføj" puts the service in the contact form ("Du har valgt"), as the add-ons do on the website page. On a service page the form starts with that service (`data-base` on the form; `data-value` is its start price, used as the value of the Meta lead). With nothing chosen on the front page the e-mail says "Generel henvendelse".
 - Old links to the website offer on the front page (`/#saadan`, `/#pris`, `/#tilvalg`, `/#video`) are sent on to `/services/hjemmesider` with the same `?utm_…` and `#…` (script at the top of `index.html`). `/#kontakt`, `/#teamet`, `/#faq` and `/#bestil` stay on the front page.
 - `/services` is the page with every service (`scripts/services/pages/services.mjs`, styles `assets/css/alle-services.css`). `/services/SEO` and other paths with capitals are sent on to the lower-case page by `404.html` (a redirect in vercel.json would ignore case and loop).
-- The intro curtain is shown on the first page of a visit only (sessionStorage `wl-intro`, class `intro-seen` set in `<head>`); the hero then animates in at once.
+- The intro curtain is on the front page only, and only when the visit starts there (Mikkel, 22 Dec 2026). Every page sets sessionStorage `wl-intro`; the front page then gets the class `intro-seen` in `<head>`, and the hero animates in at once.
 - Ads and posts about websites should link to `/services/hjemmesider`, not the front page.
 
 ## Run locally
@@ -101,12 +103,23 @@ node scripts/dev/check-pages.mjs [--click]   # every page × desktop/phone/reduc
 node scripts/dev/check-prices.mjs            # price rules in the contact form and the webshop calculator
 node scripts/dev/check-boks.mjs              # the cookie box: covers no main button, fits in five languages, saves the answer
 node scripts/dev/check-tracking.mjs          # what Google and Meta get after a yes, a no and no answer, also on
-                                             # shopping (needs webleads-css-shopping next to this repo, built)
+                                             # linkbuilding and shopping (that one needs webleads-css-shopping
+                                             # next to this repo, built)
 ```
 
 `check-pages.mjs --mode desktop` (or `phone`, `reduce`) runs one part, so the three can run at the same time.
 
 The demo is loaded in an iframe and controlled from the parent page, so open the site over http, not `file://`.
+
+## Linkbuilding subscription (linkbuilding.webleads.dk)
+
+A page of its own (Mikkel, 22 Dec 2026), in this repo so it shares the assets, the cookie box, the measuring and the mail code. It costs nothing extra on Vercel: the page is a file, and only a sign-up runs a function.
+
+- **Files:** `linkbuilding-abonnement/index.html`, `lb.css` and `lb.js` (edited by hand; bump `?v=` in the page when they change), `api/linkbuilding.js` (the sign-up: mail to us, a receipt, and the `Lead` to Meta after a yes), `assets/og/linkbuilding-abonnement.png` (`node scripts/services/og.mjs linkbuilding-abonnement`).
+- **Address:** https://linkbuilding.webleads.dk goes to `/abonnement` on the same host (`redirects` in vercel.json; Vercel looks for files before it looks at `rewrites`, so `/` itself would show the front page of webleads.dk). Every other address on that host goes to webleads.dk, and `/abonnement` on webleads.dk goes to linkbuilding.webleads.dk. On a preview the page is at `/abonnement`.
+- **Prices** (ex. VAT): 999 kr./md., up to 50 links a month, 1.000+ sites (Mikkel). 299 kr. per article we write, at least 500 words and at most 2 links, links stay at least 12 months, access within 24 hours (our suggestions).
+- **Hidden from Google** (`noindex`) and not linked from webleads.dk until Mikkel has approved the promises and the terms ("Udkast til betingelser" at the bottom of the page). The list, the overview and the article are made up and carry the yellow `Eksempel` tag.
+- **Measured** like the rest, plus `search`, `filter_change`, `sort_change`, `load_more`, `calc_change`, `faq_open` and `generate_lead` (`form_name` linkbuilding, 999 kr.).
 
 ## Contact form
 
@@ -116,7 +129,7 @@ The form posts to `/api/contact`, which emails the message to us through [Resend
 |------------------|----------|--------------------------------|
 | `RESEND_API_KEY` | yes      |                                |
 | `CONTACT_TO`     | no       | `hej@webleads.dk`                 |
-| `CONTACT_FROM`   | no       | `Webleads <hej@webleads.dk>`      |
+| `CONTACT_FROM`   | no       | `Webleads <hej@webleads.dk>` (receipts to visitors) |
 
 ### Thank-you page (`/tak/<side>`)
 
@@ -130,7 +143,7 @@ The lead is counted on the thank-you page, so every lead has an address that say
 - Which ad or campaign the visitor came from is not in the address: GA4, Meta and Google Ads know that from the click itself. Count leads from Meta ads in Meta, and leads per page with the address.
 - "Bestil en hjemmeside" (`/bestil`) keeps its own flow (the draft is shown at once) and counts its lead there (`generate_lead` with `form_name` bestil).
 
-Without a key, the form shows a message asking the visitor to email instead. Mail goes out from `hej@webleads.dk`, which Resend only accepts once `webleads.dk` is verified there (Resend → Domains, DNS records at Simply.com). Until then, mail to us is resent from Resend's test sender `onboarding@resend.dev` (it can only deliver to the address on the Resend account), and receipts to visitors are skipped and logged. The receipt never repeats the visitor's message, and greets by first name only, so the form cannot be used to send other text to someone else's inbox.
+Without a key, the form shows a message asking the visitor to email instead. Mail to us comes from `formular@webleads.dk` and is answered to the visitor: Gmail files a mail from one of your own addresses under "Sendt", so it must not come from `hej@webleads.dk` (Mikkel, 22 Dec 2026). Receipts to visitors come from `hej@webleads.dk`. `webleads.dk` is verified in Resend (Resend → Domains, DNS records at Simply.com), so any address on the domain can send. If Resend refuses, mail to us is resent from Resend's test sender `onboarding@resend.dev` (it can only deliver to the address on the Resend account), and receipts to visitors are skipped and logged. The receipt never repeats the visitor's message, and greets by first name only, so the form cannot be used to send other text to someone else's inbox.
 
 ## Segments: "Hvad sælger du?"
 
@@ -158,7 +171,7 @@ That visits are counted after a "Nej tak" as well is Mikkel's decision (22 Dec 2
 
 `assets/js/analytics.js` measures everything and picks one way per event, so nothing is counted twice:
 
-- **Google's own tag** after a yes. It gives real visits, traffic sources and returning visitors. The cookies are shared by webleads.dk and its subdomains, so a visit that moves from webleads.dk to shopping.webleads.dk is one visit. GA4's "Forbedret måling" is on, so the tag sends `form_start`, `user_engagement` and `scroll` at 90 % itself, and we leave ours out (`AUTO` in `google.js`).
+- **Google's own tag** after a yes. It gives real visits, traffic sources and returning visitors. The cookies are shared by webleads.dk and its subdomains, so a visit that moves from webleads.dk to shopping.webleads.dk is one visit. GA4's "Forbedret måling" is on, so the tag sends `form_start`, `user_engagement` and `scroll` at 90 % itself, and we leave ours out (`AUTO` in `google.js`). The tag drops events that come faster than its own limit (20 at once, then 5 a second), so `analytics.js` hands them over at 4 a second, with leads and contact clicks first.
 - **Our own count** after a no, for visitors who leave without answering, and on customer drafts: `/api/collect` (`api/collect.js`) passes the events on with the Measurement Protocol. Nothing is stored on the visitor's device: the client id is a hash of IP + user agent + the current day, and a session is the same visitor in the same clock hour. The page says where the visit came from (`campaign_details`).
 - **After a yes, but with an ad blocker** that stops Google's tag: the same count under `/api/maal`, with the visitor number the tag would have used.
 
@@ -180,7 +193,7 @@ Without the API secret the endpoint accepts events and drops them. Only visits o
 
 ## Tracking
 
-Every event carries `segment` (what the visitor sells), `samtykke` (`ja`, `nej`, `kun-statistik`, `kun-annoncer`, `ikke-valgt`) and `page_type` (`forside`, `service_hjemmesider`, `service_<slug>` such as `service_google-ads`, `bestil`, `privatliv`, `referencer`, `udkast`, `udkast_preview`, `404`; set with `data-page` on `<html>`). Nothing the visitor types is ever sent: not names, e-mails, phone numbers, company names or messages. The one exception is the search box on shopping.webleads.dk: the words are sent as `search_term`, unless they look like an e-mail or a number. A draft's `?d=…` (the visitor's answers) is replaced with `d=-` before anything leaves the browser, and again on the server.
+Every event carries `segment` (what the visitor sells), `samtykke` (`ja`, `nej`, `kun-statistik`, `kun-annoncer`, `ikke-valgt`) and `page_type` (`forside`, `service_hjemmesider`, `service_<slug>` such as `service_google-ads`, `bestil`, `privatliv`, `referencer`, `linkbuilding_abonnement`, `udkast`, `udkast_preview`, `404`; set with `data-page` on `<html>`). Nothing the visitor types is ever sent: not names, e-mails, phone numbers, company names or messages. The one exception is the search box on shopping.webleads.dk and on linkbuilding.webleads.dk: the words are sent as `search_term`, unless they look like an e-mail or a number. A draft's `?d=…` (the visitor's answers) is replaced with `d=-` before anything leaves the browser, and again on the server.
 
 **Automatic on every page** (`assets/js/analytics.js`):
 

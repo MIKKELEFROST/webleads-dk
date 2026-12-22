@@ -189,7 +189,7 @@ export default async function ({ lib, data, showcase, read }) {
   const p = {
     pageType: 'service_webshop', slug: 'webshop', title, description, url: u,
     og: '/assets/og/forside.png', ogAlt: `Webleads: webshop på Shopify fra ${kr(P.base)}.`,
-    tag: `Webshop fra ${kr(P.base)}`, subject: 'Møde om webshop',
+    subject: 'Møde om webshop',
     msg: 'Hej, jeg var lige inde på webleads.dk og vil gerne høre mere om en webshop. Kan vi opsætte et møde?',
     nav: [['Services', '/#services'], ['Beregn pris', '#beregner'], ['Det får du', '#pris'], ['Sådan foregår det', '#saadan'], ['Spørgsmål', '#faq']],
     css: sc.css, js: sc.js,

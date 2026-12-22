@@ -160,7 +160,7 @@ export function ask(trigger = 'automatisk') {
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('is-in')));
 }
 
-if (!current && !optOut) setTimeout(ask, document.querySelector('[data-loader]') ? 2800 : 600);
+if (!current && !optOut) setTimeout(ask, document.querySelector('html:not(.intro-seen) [data-loader]') ? 2800 : 600); // after the intro on the front page
 document.addEventListener('click', e => {
   if (e.target.closest && e.target.closest('[data-consent-open]')) { e.preventDefault(); ask('link'); }
 });

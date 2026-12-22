@@ -3,6 +3,8 @@
 // Swap EKSEMPLER for the real list (or a fetch from it) once the network is in place.
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Events for the measuring (assets/js/analytics.js picks them up, also when it loads after this file)
+const send = (name, data = {}) => { (window.wlTrack = window.wlTrack || []).push([name, data]); };
 
 /* ---------- Hero: sites drift in and link to your site in the middle ---------- */
 (() => {
@@ -95,7 +97,7 @@ const EKSEMPLER = Object.entries(EMNER).flatMap(([emne, pres]) => pres.map(pre =
   if (!rowsEl) return;
   const q = document.getElementById('q'), chipsEl = document.getElementById('chips'), countEl = document.getElementById('count'), more = document.getElementById('more');
   const emner = ['Alle', ...Object.keys(EMNER)];
-  let valgt = 'Alle', sort = 'dr', shown = 10;
+  let valgt = 'Alle', sort = 'dr', shown = 10, hits = 0, typing = null;
   chipsEl.innerHTML = emner.map(e => `<button type="button" class="chip" aria-pressed="${e === valgt}">${e}</button>`).join('');
   const fmt = n => n.toLocaleString('da-DK');
   const render = () => {
@@ -111,7 +113,7 @@ const EKSEMPLER = Object.entries(EMNER).flatMap(([emne, pres]) => pres.map(pre =
         <span class="dr" role="cell">${e.dr}<span class="dr__bar" aria-hidden="true"><span style="width:${e.dr * 2}%"></span></span></span>
         <span role="cell">${fmt(e.trafik)}</span>
       </div>`).join('') : '<p class="empty">Ingen eksempler passer. Prøv et andet ord.</p>';
-    countEl.textContent = list.length;
+    countEl.textContent = hits = list.length;
     more.hidden = list.length <= shown;
   };
   chipsEl.addEventListener('click', ev => {
@@ -119,14 +121,21 @@ const EKSEMPLER = Object.entries(EMNER).flatMap(([emne, pres]) => pres.map(pre =
     valgt = b.textContent; shown = 10;
     chipsEl.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b));
     render();
+    send('filter_change', { filter: 'emne', filter_value: valgt, filter_on: 'ja', hits });
   });
   document.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => {
     sort = b.dataset.sort;
     document.querySelectorAll('[data-sort]').forEach(o => o.setAttribute('aria-pressed', o === b));
     render();
+    send('sort_change', { sort, hits });
   }));
-  more.addEventListener('click', () => { shown += 15; render(); });
-  q.addEventListener('input', () => { shown = 10; render(); });
+  more.addEventListener('click', () => { shown += 15; render(); send('load_more', { shown: Math.min(shown, hits), hits }); });
+  q.addEventListener('input', () => {
+    shown = 10; render();
+    // One search when the typing has stopped; an e-mail address or a long number is never sent
+    clearTimeout(typing);
+    typing = setTimeout(() => { const s = q.value.trim(); if (s.length > 1) send('search', { search_term: /@|\d{6}/.test(s) ? '(skjult)' : s, hits }); }, 1200);
+  });
   render();
 })();
 
@@ -165,17 +174,23 @@ const EKSEMPLER = Object.entries(EMNER).flatMap(([emne, pres]) => pres.map(pre =
     if (!d.adresse?.trim()) bad.push('adresse');
     f.querySelectorAll('input').forEach(i => i.removeAttribute('aria-invalid'));
     bad.forEach(n => f.elements[n].setAttribute('aria-invalid', 'true'));
-    if (bad.length) { f.elements[bad[0]].focus(); return say('Udfyld de markerede felter. CVR er 8 cifre.', 'err'); }
-    if (!f.elements.betingelser.checked) return say('Du skal godkende betingelserne.', 'err');
+    if (!bad.length && !f.elements.betingelser.checked) { send('form_invalid', { form_name: 'linkbuilding', field_name: 'betingelser' }); return say('Du skal godkende betingelserne.', 'err'); }
+    if (bad.length) { send('form_invalid', { form_name: 'linkbuilding', field_name: bad.join(',') }); f.elements[bad[0]].focus(); return say('Udfyld de markerede felter. CVR er 8 cifre.', 'err'); }
     const btn = f.querySelector('button[type="submit"]');
     btn.disabled = true; say('Sender …');
+    // After a yes to ads Meta gets the sign-up from the browser and the server with the same number, so it counts once
+    const pixel = await import('/assets/js/meta-pixel.js').catch(() => null);
+    const lead = pixel ? pixel.metaLeadFields() : {};
     try {
-      const r = await fetch('/api/linkbuilding', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...d, betingelser: true }) });
+      const r = await fetch('/api/linkbuilding', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...d, betingelser: true, ...lead }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || 'Noget gik galt.');
+      send('generate_lead', { form_name: 'linkbuilding', form_page: location.pathname, value: 999, currency: 'DKK', receipt: j.kvittering ? 'ja' : 'nej' });
+      if (lead.meta_event_id) pixel.metaTrack('Lead', { content_name: 'Linkbuilding-abonnement', value: 999, currency: 'DKK' }, { id: lead.meta_event_id, mirror: false });
       f.reset();
       say('Tak. Vi har fået din tilmelding og sender faktura og adgang inden for 24 timer.', 'ok');
     } catch (e) {
+      send('form_error', { form_name: 'linkbuilding', error_message: String((e && e.message) || e).slice(0, 100) });
       say(`${e.message} Skriv til hej@webleads.dk, så hjælper vi.`, 'err');
     } finally { btn.disabled = false; }
   });
@@ -198,8 +213,15 @@ const EKSEMPLER = Object.entries(EMNER).flatMap(([emne, pres]) => pres.map(pre =
     iAlt.textContent = kr(total);
     bump(prLink); bump(iAlt);
   };
-  n.addEventListener('input', calc); skriv.addEventListener('change', calc);
+  let sliding = null;
+  n.addEventListener('input', () => { calc(); clearTimeout(sliding); sliding = setTimeout(() => send('calc_change', { field: 'links', value: +n.value }), 1000); });
+  skriv.addEventListener('change', () => { calc(); send('calc_change', { field: 'artikler', value: 299, selected: skriv.checked ? 'ja' : 'nej' }); });
 })();
+
+/* ---------- Questions: which ones are opened ---------- */
+document.querySelectorAll('.faq details').forEach((d, i) => d.addEventListener('toggle', () => {
+  send(d.open ? 'faq_open' : 'faq_close', { faq_question: d.querySelector('summary').textContent.trim().slice(0, 100), faq_index: i + 1 });
+}));
 
 /* ---------- Sticky sign-up bar on phones: shown between the hero and the form ---------- */
 (() => {

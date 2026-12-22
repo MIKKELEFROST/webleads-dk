@@ -1,12 +1,14 @@
-// Vercel serverless function for the sign-up form on the link subscription (https://linkbuilding.webleads.dk,
-// served from linkbuilding-abonnement/ by a host rewrite in vercel.json). Same origin, so no CORS.
-// It sends the sign-up to us and a short receipt to the customer through Resend (api/_mail.js).
+// Vercel serverless function for the sign-up form on the link subscription (linkbuilding-abonnement/, shown at
+// https://linkbuilding.webleads.dk/abonnement by the rules in vercel.json). Same origin, so no CORS.
+// It sends the sign-up to us and a short receipt to the customer through Resend (api/_mail.js). After a yes to
+// ads the Lead also goes to Meta, with the same id as the browser's (linkbuilding-abonnement/lb.js).
 //
-// Environment variables: the same as api/contact.js (RESEND_API_KEY, CONTACT_TO, CONTACT_FROM).
+// Environment variables: the same as api/contact.js (RESEND_API_KEY, CONTACT_TO, CONTACT_FROM, META_CAPI_TOKEN).
 
+import { sendToMeta, userData } from './_meta.js';
 import { sendMail, receipt, esc, TO } from './_mail.js';
 
-const SITE = 'https://linkbuilding.webleads.dk';
+const PAGE = 'https://linkbuilding.webleads.dk/abonnement';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -53,10 +55,21 @@ export default async function handler(req, res) {
       navn,
       paras: ['Tak for din tilmelding. Vi har fået den.',
         'Inden for 24 timer sender vi dig en faktura og din adgang til listen over sider.'],
-      button: { label: 'Se Webleads Linkbuilding', href: `${SITE}/?utm_source=kvittering&utm_medium=email&utm_campaign=linkbuilding-tilmelding` }
+      button: { label: 'Se Webleads Linkbuilding', href: `${PAGE}?utm_source=kvittering&utm_medium=email&utm_campaign=linkbuilding-tilmelding` }
     })
   }, { tag: 'linkbuilding' });
 
+  if (body.meta_consent === 'yes' && typeof body.meta_event_id === 'string') {
+    await sendToMeta([{
+      event_name: 'Lead',
+      event_time: Math.floor(Date.now() / 1000),
+      event_id: body.meta_event_id.slice(0, 64),
+      action_source: 'website',
+      event_source_url: PAGE,
+      user_data: userData(req, { email, name: navn }),
+      custom_data: { content_name: 'Linkbuilding-abonnement', value: 999, currency: 'DKK' }
+    }]);
+  }
   return res.status(200).json({ ok: true, kvittering });
 }
 

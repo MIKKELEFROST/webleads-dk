@@ -20,7 +20,7 @@ mkdirSync(OUT, { recursive: true });
 const pw = await import('playwright').catch(() => import('/opt/node22/lib/node_modules/playwright/index.mjs'));
 const { chromium, devices } = pw.default || pw;
 
-const PAGES = ['/', '/resultater', ...services.map(s => '/services/' + s.slug)];
+const PAGES = ['/', '/resultater', '/abonnement', ...services.map(s => '/services/' + s.slug)]; // /abonnement is linkbuilding.webleads.dk
 const fonts = new Map();
 const b = await chromium.launch(), rep = [];
 let bad = 0;

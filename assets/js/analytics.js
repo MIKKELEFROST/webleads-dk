@@ -70,7 +70,15 @@ const page = () => {
   return { location: url.href, title: document.title, referrer: document.referrer || '' };
 };
 
-// `now`: the visitor is leaving, so what is waiting for an answer goes to our own count
+// Google's tag takes 20 events at once and then 5 a second. What comes faster it drops without a word (its own limit,
+// read in gtag.js in Dec 2026), and that could be a lead. So it gets them a bit slower than that, with room left for
+// the events it makes by itself. The ones that matter most go first and never wait.
+const FIRST = new Set(['generate_lead', 'contact_click', 'shop_click']);
+const MOST = 12, PER_SECOND = 4;
+let room = MOST, roomAt = performance.now();
+const refill = () => { const t = performance.now(); room = Math.min(MOST, room + (t - roomAt) / 1000 * PER_SECOND); roomAt = t; };
+
+// `now`: the visitor is leaving, so nothing can wait: neither for an answer (then our own count gets it) nor for room
 function flush(now = false) {
   clearTimeout(timer); timer = null;
   if (silent() || !counted) { queue = []; return; }
@@ -79,7 +87,13 @@ function flush(now = false) {
   // An event belongs to the address it happened on, also when it has waited while the address changed
   const moved = e => e.page.location !== here.location;
   if (way === 'google') {
-    queue.splice(0).forEach(e => sendGoogle(e.name, { ...e.params, samtykke, ...(moved(e) ? { page_location: e.page.location, page_title: e.page.title } : {}) }));
+    refill();
+    queue.sort((a, b) => FIRST.has(b.name) - FIRST.has(a.name)); // otherwise the order is kept
+    while (queue.length && (now || room >= 1 || FIRST.has(queue[0].name))) {
+      const e = queue.shift();
+      if (sendGoogle(e.name, { ...e.params, samtykke, ...(moved(e) ? { page_location: e.page.location, page_title: e.page.title } : {}) })) room--;
+    }
+    if (queue.length) timer = setTimeout(flush, 250);
     return;
   }
   const events = queue.splice(0, 20).map(e => ({ name: e.name, params: { ...e.params, samtykke }, age: Math.max(0, Date.now() - e.at), ...(moved(e) ? { page: e.page } : {}) }));

@@ -69,10 +69,12 @@ export function stopGoogle() {
   if (!draft) dropCookies(COOKIES);
 }
 
+// Returns true when the event was handed to the tag
 export function sendGoogle(name, params) {
-  if (AUTO.has(name) || (name === 'scroll' && params.percent_scrolled === 90)) return;
+  if (AUTO.has(name) || (name === 'scroll' && params.percent_scrolled === 90)) return false;
   const { engagement_time_msec: _own, debug_mode: _debug, ...p } = params; // the tag measures time itself
   gtag('event', name, { ...p, send_to: ID });
+  return true;
 }
 
 // Called for every event (analytics.js): a lead, and a contact click if it has a conversion of its own

@@ -46,6 +46,8 @@ const jobs = [
   { file: 'forside', kicker: '', black: [line1(front.h1)], orange: line2(front.h1), pills: ['Hjemmesider', 'Annoncer', 'SEO og AI'] },
   // /services/hjemmesider (and assets/og.png, the default for /bestil and /privatliv)
   { file: 'hjemmesider', also: '../og.png', kicker: '', black: ['Hjemmesider', 'til servicefag.'], orange: 'Fra 2.995 kr.', pills: ['Alt det vigtige er med', 'Tre pakker', 'Ingen binding'] },
+  // linkbuilding.webleads.dk (linkbuilding-abonnement/)
+  { file: 'linkbuilding-abonnement', kicker: 'Linkbuilding-abonnement', black: ['Links fra', 'danske sider.'], orange: '999 kr./md.', pills: ['1.000+ danske sider', 'Op til 50 links', 'Ingen binding'] },
   ...pages.map(p => {
     const s = services.find(x => x.slug === p.slug);
     const price = p.price ? `${p.price.pre} ${p.price.amount} ${p.price.post}`.trim().replace(/^./, c => c.toUpperCase()) : null;

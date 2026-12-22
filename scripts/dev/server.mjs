@@ -1,5 +1,5 @@
-// A small local stand-in for Vercel: static files with clean URLs, the /mit-udkast rewrites and the /api
-// functions (loaded fresh on every request). For quick checks without `vercel dev`:
+// A small local stand-in for Vercel: static files with clean URLs, the /mit-udkast and /abonnement rewrites and the
+// /api functions (loaded fresh on every request). For quick checks without `vercel dev`:
 //   node scripts/dev/server.mjs [port]        → http://127.0.0.1:8790
 // Redirects and headers from vercel.json are not applied here.
 process.on('uncaughtException', e => console.error('ignored', e.code || e.message));
@@ -16,6 +16,7 @@ http.createServer(async (req, res) => {
   const query = Object.fromEntries(url.searchParams);
   let m;
   if (path === '/api/maal') path = '/api/collect';
+  if (path === '/abonnement') path = '/linkbuilding-abonnement'; // linkbuilding.webleads.dk
   if (path === '/mit-udkast') path = '/api/udkast';
   else if ((m = path.match(/^\/mit-udkast\/(ydelser|om-os|kontakt)$/))) { path = '/api/udkast'; query.side = m[1]; }
   if (path.includes('..')) { res.statusCode = 400; return res.end('bad path'); }

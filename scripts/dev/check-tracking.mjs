@@ -1,10 +1,10 @@
-// Checks the measuring and the cookie box on webleads.dk (and shopping.webleads.dk) in a real browser, with every
-// outside service replaced by a local server that only writes down what it gets. Nothing reaches GA4, Meta or Resend.
+// Checks the measuring and the cookie box on webleads.dk, linkbuilding.webleads.dk and shopping.webleads.dk in a real
+// browser, with every outside service replaced by a local server that only writes down what it gets. Nothing reaches GA4, Meta or Resend.
 //
 //   node scripts/dev/check-tracking.mjs [--shopping ../webleads-css-shopping] [--only ja,nej] [--vis]
 //
-// How: a local https server plays webleads.dk (the files and /api functions of this repo), shopping.webleads.dk (the
-// other repo, if it is next to this one), Google's tag (the real gtag.js, fetched once), Google Analytics and Meta.
+// How: a local https server plays webleads.dk and linkbuilding.webleads.dk (the files and /api functions of this repo),
+// shopping.webleads.dk (the other repo, if it is next to this one), Google's tag (the real gtag.js, fetched once), Google Analytics and Meta.
 // The browser goes through a proxy of our own that sends every address to that server, so nothing gets out.
 //
 // What must hold: nothing from Google or Meta before a yes or after a no · every visit is counted once, also without
@@ -39,7 +39,7 @@ globalThis.fetch = async (url, o = {}) => {
   const u = String(url), body = json(o.body || '{}'), ip = visitor.getStore() || '';
   if (u.includes('google-analytics.com/mp/collect')) body.events.forEach(e => log.push({ who: 'mp', ip, name: e.name, cid: body.client_id, sid: e.params.session_id, consent: body.consent, at: e.timestamp_micros, p: e.params }));
   else if (u.includes('graph.facebook.com')) body.data.forEach(e => log.push({ who: 'capi', ip, name: e.event_name, id: e.event_id, url: e.event_source_url, user: e.user_data, p: e.custom_data }));
-  else if (u.includes('api.resend.com')) log.push({ who: 'mail', ip, name: body.subject });
+  else if (u.includes('api.resend.com')) log.push({ who: 'mail', ip, name: body.subject, from: body.from, to: body.to });
   else log.push({ who: 'andet', ip, name: u });
   return new Response('{"id":"test"}', { status: 200, headers: { 'Content-Type': 'application/json' } });
 };
@@ -88,6 +88,10 @@ const server = https.createServer({ key: readFileSync(key), cert: readFileSync(c
     return visitor.run(ip, () => run({ method: req.method, headers: req.headers, query: Object.fromEntries(url.searchParams), body: type.includes('json') ? json(body) : body, socket: req.socket }, res));
   }
   if (site === 'web' && /^\/tak\/[a-z0-9-]+$/.test(path)) path = '/tak';
+  // linkbuilding.webleads.dk, by the same rules as in vercel.json
+  if (host === 'linkbuilding.webleads.dk' && path === '/') return end(307, '', { Location: '/abonnement' + url.search });
+  if (host === 'linkbuilding.webleads.dk' && !/^\/(abonnement$|linkbuilding-abonnement\/|assets\/|favicon\.ico$)/.test(path)) return end(308, '', { Location: 'https://webleads.dk' + path + url.search });
+  if (site === 'web' && path === '/abonnement') path = '/linkbuilding-abonnement';
   if (site === 'shop') { const a = shop.answer(url); return end(a.status, a.body, a.headers); }
   const f = file(ROOT, path);
   return f ? end(200, readFileSync(f), { 'Content-Type': types[extname(f)] || 'application/octet-stream' }) : end(404, '404');
@@ -108,6 +112,8 @@ const start = nr => chromium.launch({ proxy: { server: `http://127.0.0.1:${proxy
 let bad = 0;
 const results = [];
 const wait = ms => new Promise(r => setTimeout(r, ms));
+// Google's tag gathers events before it sends them, so a late one gets some seconds more
+const until = async (there, ms = 9000) => { for (const t = Date.now(); !there() && Date.now() - t < ms;) await wait(200); };
 
 const jobs = [];
 const visit = (...a) => { if (!ONLY.length || ONLY.includes(a[0])) jobs.push(a); };
@@ -132,7 +138,8 @@ async function run1([name, { block = false, gpc = false, phone = false } = {}, r
   await browser.close();
 }
 
-const W = 'https://webleads.dk', S = 'https://shopping.webleads.dk';
+const W = 'https://webleads.dk', S = 'https://shopping.webleads.dk', L = 'https://linkbuilding.webleads.dk';
+const box0 = page => page.waitForSelector('.cc.is-in', { timeout: 9000 });
 const form = async page => { await page.fill('form[data-form] [name="navn"]', 'Test Person'); await page.fill('form[data-form] [name="email"]', 'Test@Example.com'); await page.fill('form[data-form] [name="besked"]', 'Hej'); await page.click('form[data-form] button[type="submit"]'); };
 
 visit('uden-svar', {}, async ({ page, ok, mine, count, box, go, leave, cookies }) => {
@@ -157,7 +164,8 @@ visit('nej', {}, async ({ page, ok, mine, count, answer, go, leave, cookies, ctx
     ok('samme besøgende på side to', new Set(mine('mp').map(e => e.cid)).size === 1 && count('mp', 'page_view') === 2);
     await form(page); await page.waitForURL(/\/tak\//); await wait(2200);
     ok('henvendelsen er talt én gang i GA4 og ikke sendt til Meta', count('mp', 'generate_lead') === 1 && !mine('capi').length && !mine('fb').length, [count('mp', 'generate_lead'), mine('capi').length]);
-    ok('mailen er sendt', count('mail', 'Ny henvendelse fra Test Person') === 1);
+    const mails = mine('mail');
+    ok('mailen til os kommer fra formular@ (så Gmail lægger den i indbakken) og kvitteringen fra hej@', mails.length === 2 && count('mail', 'Ny henvendelse fra Test Person') === 1 && mails[0].from === 'Webleads formular <formular@webleads.dk>' && mails[0].to[0] === 'hej@webleads.dk' && mails[1].from === 'Webleads <hej@webleads.dk>' && mails[1].to[0] === 'Test@Example.com', mails);
     if (shop) { await go(S + '/'); await wait(3000); ok('nej gælder også på shopping, og besøget er talt', !(await page.$('.cc')) && mine('mp').some(e => e.name === 'page_view' && e.p.page_location === S + '/') && !mine('ga').length && !mine('fb').length, mine('mp').slice(-3).map(e => e.name)); }
     await leave();
   });
@@ -177,7 +185,7 @@ visit('ja', {}, async ({ page, ok, mine, count, answer, go, leave, cookies }) =>
     // Twice: parts of the page only get their full height when they come into view
     for (const ms of [1200, 500]) { await page.evaluate(() => scrollTo(0, 99999)); await wait(ms); }
     await page.click('[data-ping]', { noWaitAfter: true }).catch(() => {}); await wait(600);
-    await form(page); await page.waitForURL(/\/tak\//); await wait(6500);
+    await form(page); await page.waitForURL(/\/tak\//); await wait(6500); await until(() => count('ga', 'generate_lead'));
     const lead = mine('ga').filter(e => e.name === 'generate_lead'), l1 = mine('fb').filter(e => e.name === 'Lead'), l2 = mine('capi').filter(e => e.name === 'Lead');
     ok('henvendelsen er talt én gang i GA4', lead.length === 1 && !count('mp', 'generate_lead') && lead[0].p.form_page === 'google-ads', lead);
     ok('og én gang i Meta, med krypteret e-mail', l1.length === 1 && l2.length === 1 && l1[0].id === l2[0].id && l2[0].user.em[0].length === 64, [l1, l2]);
@@ -240,6 +248,17 @@ visit('hurtig', {}, async ({ page, ok, count, mine, answer, go, leave }) => {
     const all = [...mine('ga'), ...mine('mp')].filter(e => e.name === 'page_view').map(e => (e.dl || e.p.page_location).replace(W, ''));
     ok('begge sider er talt én gang hver', all.sort().join() === '/services/geo,/services/seo', all);
   });
+visit('byge', {}, async ({ page, ok, mine, count, answer, go, leave }) => {
+    // Google's tag drops events that come too fast (20 at once, then 5 a second): analytics.js must not let it
+    await go(W + '/services/seo'); await box0(page);
+    await page.evaluate(() => { for (let i = 0; i < 30; i++) (window.wlTrack = window.wlTrack || []).push(['ui_click', { button: 'foer ' + i }]); });
+    await answer('11'); await wait(2500);
+    await page.evaluate(() => { for (let i = 0; i < 30; i++) window.wlTrack.push(['ui_click', { button: 'efter ' + i }]); window.wlTrack.push(['generate_lead', { form_name: 'byge' }]); });
+    const got = () => new Set(mine('ga').filter(e => /^(foer|efter) \d+$/.test(e.p.button || '')).map(e => e.p.button)).size;
+    await until(() => count('ga', 'generate_lead'), 7000); ok('en henvendelse midt i en byge er talt med det samme', count('ga', 'generate_lead') === 1, count('ga', 'generate_lead'));
+    await until(() => got() === 60, 26000); ok('alle 60 hændelser fra bygen er talt', got() === 60, got());
+    await leave();
+  });
 visit('udkast', {}, async ({ page, ok, mine, go, leave, ctx }) => {
     await ctx.addCookies([{ name: 'wl-samtykke', value: '11', domain: '.webleads.dk', path: '/' }, { name: '_fbp', value: 'fb.1.1700000000000.1234567890', domain: '.webleads.dk', path: '/' }]);
     await go(W + '/udkast/holms-maler-aps/forside'); await wait(3000);
@@ -252,6 +271,41 @@ visit('bestil', {}, async ({ page, ok, mine, answer, go, leave }) => {
     await page.evaluate(() => { const b = document.querySelector('[data-bestil], [data-open-bestil], a[href="#bestil"], a[href="/bestil"]'); if (b) b.click(); }); await wait(7000);
     const pv = mine('ga').filter(e => e.name === 'page_view').map(e => e.dl);
     ok('at åbne bestillingen er ikke en ekstra sidevisning', pv.length === new Set(pv.map(u => u.split('#')[0])).size, pv);
+    await leave();
+  });
+// The link subscription on its own address
+const signUp = async page => {
+  for (const [k, v] of Object.entries({ navn: 'Test Person', firma: 'Testfirma ApS', email: 'Test@Example.com', telefon: '12345678', cvr: '1234 5678'.replace(' ', ''), hjemmeside: 'testfirma.dk', adresse: 'Testvej 1, 1000 Testby' })) await page.fill(`#form [name="${k}"]`, v);
+  await page.check('#form [name="betingelser"]'); await page.click('#form button[type="submit"]'); await page.waitForSelector('#msg.ok', { timeout: 8000 });
+};
+visit('link-ja', {}, async ({ page, ok, mine, count, box, answer, go, leave }) => {
+    await go(L + '/?utm_source=linkedin&utm_medium=social', 'https://www.linkedin.com/'); await box();
+    ok('siden vises på sin egen adresse med kilden bevaret', page.url() === L + '/abonnement?utm_source=linkedin&utm_medium=social' && /Links fra danske sider/.test(await page.textContent('h1')), page.url());
+    ok('intet sendt før svaret', !mine().filter(e => e.who !== 'api').length, mine().map(e => e.who + ' ' + e.name));
+    await answer('11'); await wait(6500);
+    const ga = n => mine('ga').filter(e => e.name === n);
+    ok('siden er talt én gang med sin egen type', ga('page_view').length === 1 && ga('page_view')[0].p.page_type === 'linkbuilding_abonnement' && ga('page_view')[0].dl.startsWith(L + '/abonnement'), ga('page_view').map(e => [e.dl, e.p]));
+    await page.type('#q', 'bolig', { delay: 60 }); await wait(1500); const hits = +await page.textContent('#count');
+    await page.fill('#q', ''); await page.click('#chips .chip:nth-child(3)'); await page.click('[data-sort="trafik"]'); await page.fill('#n', '20'); await page.check('#skriv'); await wait(1500);
+    await page.click('.faq summary'); await wait(200);
+    await page.click('#form button[type="submit"]'); await wait(300);
+    ok('en tom formular bliver stoppet', /Udfyld de markerede felter/.test(await page.textContent('#msg')) && !mine('mail').length);
+    await signUp(page); await wait(6500); await until(() => ga('generate_lead').length);
+    ok('søgning, filter, sortering, beregner og spørgsmål er talt', ga('search').length === 1 && ga('search')[0].p.search_term === 'bolig' && +ga('search')[0].p.hits === hits && ['filter_change', 'sort_change', 'faq_open'].every(n => ga(n).length === 1) && ga('calc_change').length === 2 && ga('form_invalid').length === 1, ['search', 'filter_change', 'sort_change', 'faq_open', 'calc_change', 'form_invalid'].map(n => [n, ga(n).length]));
+    const l1 = mine('fb').filter(e => e.name === 'Lead'), l2 = mine('capi').filter(e => e.name === 'Lead'), mails = mine('mail');
+    ok('tilmeldingen er mailet til os, og kunden har fået en kvittering', mails.length === 2 && mails[0].name === 'Linkbuilding-abonnement: Testfirma ApS (testfirma.dk)' && mails[0].from.includes('formular@webleads.dk') && mails[1].to[0] === 'Test@Example.com', mails);
+    ok('tilmeldingen er talt én gang i GA4 med prisen', ga('generate_lead').length === 1 && ga('generate_lead')[0].p.form_name === 'linkbuilding' && +ga('generate_lead')[0].p.value === 999 && !count('mp', 'generate_lead'), ga('generate_lead').map(e => e.p));
+    ok('og én gang i Meta, med krypteret e-mail', l1.length === 1 && l2.length === 1 && l1[0].id === l2[0].id && l2[0].user.em[0].length === 64 && l2[0].url === L + '/abonnement', [l1, l2]);
+    ok('formularen er ikke talt som forladt', !count('ga', 'form_abandon'));
+    await go(L + '/services/seo'); await wait(6500);
+    ok('andre adresser går til webleads.dk, uden nyt spørgsmål og i samme besøg', page.url() === W + '/services/seo' && !(await page.$('.cc')) && new Set(mine('ga').map(e => e.sid)).size === 1, page.url());
+    await leave();
+  });
+visit('link-nej', { phone: true }, async ({ page, ok, mine, count, answer, go, leave, cookies }) => {
+    await go(L + '/'); await answer('00'); await wait(2500);
+    ok('besøget er talt uden cookies', count('mp', 'page_view') === 1 && Object.keys(await cookies()).join() === 'wl-samtykke', mine('mp').map(e => e.name));
+    await signUp(page); await wait(2500);
+    ok('tilmeldingen er mailet og talt én gang, og intet er sendt til Google eller Meta', mine('mail').length === 2 && count('mp', 'generate_lead') === 1 && !mine('ga').length && !mine('fb').length && !mine('capi').length, [mine('mail').length, count('mp', 'generate_lead')]);
     await leave();
   });
 if (shop) {
@@ -306,7 +360,7 @@ if (shop) {
   visit('tilmelding', {}, async ({ page, ok, mine, count, answer, go, leave }) => {
     await go(S + '/webshops/'); await answer('11'); await wait(4000);
     for (const [k, v] of Object.entries({ butik: 'Testbutikken', webshop: 'testbutik.dk', merchant_id: '1234567890', email: 'Test@Example.com' })) await page.fill(`[data-join] [name="${k}"]`, v);
-    await page.click('[data-join] [type="submit"]'); await page.waitForSelector('[data-join-thanks]:not([hidden])', { timeout: 8000 }); await wait(6500);
+    await page.click('[data-join] [type="submit"]'); await page.waitForSelector('[data-join-thanks]:not([hidden])', { timeout: 8000 }); await wait(6500); await until(() => count('ga', 'generate_lead'));
     const lead = mine('ga').filter(e => e.name === 'generate_lead'), l1 = mine('fb').filter(e => e.name === 'Lead'), l2 = mine('capi').filter(e => e.name === 'Lead');
     ok('tilmeldingen er mailet med en kvittering', count('mail', 'CSS-tilmelding: testbutik.dk (Testbutikken)') === 1 && mine('mail').length === 2, mine('mail').map(e => e.name));
     ok('tilmeldingen er talt én gang i GA4', lead.length === 1 && lead[0].p.form_name === 'css_tilmelding' && !count('mp', 'generate_lead'), lead.map(e => e.p));

@@ -388,3 +388,24 @@ details p { margin: 0 0 22px; color: var(--muted); }
 .art { overflow: visible; }
 .art__bar { border-radius: 24px 24px 0 0; }
 .art__note { position: static; display: inline-block; margin: 0 0 6px; }
+
+/* Small screens: nothing may be wider than the screen */
+.duo > *, .tiles > li, .dash__rows li > * { min-width: 0; overflow-wrap: break-word; }
+.dash__anc { white-space: normal; }
+@media (max-width: 560px) {
+  /* The main button stays clear of the cookie box on a first visit */
+  .hero { padding-top: 28px; }
+  .hero .lead { margin-bottom: 22px; }
+}
+@media (max-width: 380px) {
+  .tiles li { padding-left: 10px; padding-right: 10px; gap: 8px; }
+  .sticky { font-size: 14px; }
+}
+@media (min-width: 341px) and (max-width: 380px) { .sticky { white-space: nowrap; } }
+@media (max-width: 640px) {
+  /* The comparison: the labels stay in place while the columns scroll, and the next column peeks in */
+  .cmp { min-width: 500px; font-size: 15px; }
+  .cmp th, .cmp td { padding: 13px 10px; }
+  .cmp thead th { font-size: 16px; }
+  .cmp tr > :first-child { position: sticky; left: 0; z-index: 1; width: 142px; background: #fff; }
+}

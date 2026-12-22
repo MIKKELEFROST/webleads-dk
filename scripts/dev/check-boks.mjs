@@ -1,5 +1,5 @@
 // The cookie box (assets/js/samtykke.js) on a first visit: it must not cover the main button on normal screens,
-// it must fit in all five languages, and each answer must be saved. Takes about 30 seconds.
+// it must fit in all five languages, and each answer must be saved. Takes about 40 seconds.
 //
 //   node scripts/dev/server.mjs 8790 &
 //   node scripts/dev/check-boks.mjs [--base http://127.0.0.1:8790] [--out <folder for screenshots>]
@@ -15,7 +15,7 @@ const pw = await import('playwright').catch(() => import('/opt/node22/lib/node_m
 const { chromium } = pw.default || pw;
 
 const SCREENS = [['computer 1366', 1366, 768], ['computer 1440', 1440, 900], ['computer 1920', 1920, 1080], ['tablet', 820, 1180, 1], ['phone 390', 390, 844, 1], ['phone 390 with bars', 390, 664, 1], ['phone 360', 360, 640, 1]];
-const PAGES = ['/', '/services/google-ads', '/services/hjemmesider'];
+const PAGES = ['/', '/services/google-ads', '/services/hjemmesider', '/abonnement']; // the last one is linkbuilding.webleads.dk
 const b = await chromium.launch(), bad = [], jobs = [];
 let checks = 0;
 const ok = (pass, text) => { checks++; if (!pass) bad.push(text); };
