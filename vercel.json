@@ -36,15 +36,42 @@
       "permanent": true
     },
     {
-      "source": "/(.*)",
+      "source": "/",
       "has": [
         {
           "type": "host",
           "value": "linkbuilding.webleads.dk"
         }
       ],
-      "destination": "https://webleads.dk/services/linkbuilding",
+      "destination": "/abonnement",
       "permanent": false
+    },
+    {
+      "source": "/(abonnement|linkbuilding-abonnement){/}?",
+      "has": [
+        {
+          "type": "host",
+          "value": "webleads.dk"
+        }
+      ],
+      "destination": "https://linkbuilding.webleads.dk/abonnement",
+      "permanent": false
+    },
+    {
+      "source": "/linkbuilding-abonnement{/}?",
+      "destination": "/abonnement",
+      "permanent": false
+    },
+    {
+      "source": "/:path((?!abonnement/?$|linkbuilding-abonnement(?:/|$)|assets/|api/|_vercel/|favicon\\.ico$|robots\\.txt$|site\\.webmanifest$).+)",
+      "has": [
+        {
+          "type": "host",
+          "value": "linkbuilding.webleads.dk"
+        }
+      ],
+      "destination": "https://webleads.dk/:path",
+      "permanent": true
     },
     {
       "source": "/referencer",
@@ -210,6 +237,10 @@
     {
       "source": "/api/maal",
       "destination": "/api/collect"
+    },
+    {
+      "source": "/abonnement{/}?",
+      "destination": "/linkbuilding-abonnement"
     },
     {
       "source": "/tak/:side([a-z0-9-]+)",
