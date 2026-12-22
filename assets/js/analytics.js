@@ -1,6 +1,13 @@
-// First-party analytics. Events are batched and sent to our own /api/collect, which forwards
-// them to GA4 with the Measurement Protocol. Nothing is stored in the browser: no cookies, no
-// localStorage. The events listed in meta-pixel.js also go to Meta, but only after a yes there.
+// Measures every visit and everything people do, on webleads.dk and its subdomains (the subdomains load this file
+// from https://webleads.dk). The answer in the cookie box (samtykke.js) decides which way an event goes. One way
+// at a time, so nothing is counted twice:
+//   yes to statistics   Google's own tag (google.js): real visits, traffic sources and returning visitors
+//   no, or a draft      our own /api/collect, which passes it on to GA4 with the Measurement Protocol. No cookies
+//                       and nothing stored in the browser. Mikkel has decided that visits are counted here too.
+//   no answer yet       the events wait in memory. They go to Google's tag after a yes, and to our own count after a
+//                       no, or when the visitor leaves
+//   yes, but the tag is blocked by an ad blocker: the same count under /api/maal
+// The events listed in meta-pixel.js also go to Meta, only after a yes to ads.
 //
 // Tracked here, on every page that loads this file (the full list is in README.md → Tracking):
 //   page_view with page type and device context · every click, sorted into cta_click, nav_click,
@@ -8,16 +15,22 @@
 //   dead_click · scroll at 10/25/50/75/90/100 % · section_view and section_time · time_on_page
 //   (active seconds) · user_engagement · tab_return · exit_intent · text_copy · forms with
 //   data-form: which fields are used, never what is typed · js_error, resource_error · web_vitals.
-// Other scripts add their own events with track(), or with a 'wl:track' DOM event.
+// Other scripts add their own events with track(), with a 'wl:track' DOM event, or by pushing [name, params] to
+// window.wlTrack, which also works before this file has loaded (shopping.webleads.dk does that).
 //
 // Debug: add ?wl_debug=1 to the address. Every event is then logged in the console and shows up
 // in GA4 → Admin → DebugView.
 
 import { fromAnalytics } from './meta-pixel.js';
+import { onChoice, choice, choiceWord, optOut } from './samtykke.js';
+import { startGoogle, stopGoogle, sendGoogle, adsConversion } from './google.js';
 
-const ENDPOINT = '/api/collect';
-// Visitors who ask not to be tracked (Global Privacy Control or Do Not Track) send nothing
-const optOut = navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1';
+// Where this file came from: on shopping.webleads.dk the events still go to webleads.dk
+const HOME = new URL('/', import.meta.url).origin;
+// Visitors who ask not to be tracked (Global Privacy Control or Do Not Track) send nothing, unless they say yes
+const silent = () => optOut && !(choice() && choice().stat);
+// Previews of the subdomains load this file from the real site: their test visits must not be counted there
+const counted = location.origin === HOME || /(^|\.)webleads\.dk$/.test(location.hostname);
 const debug = /[?&]wl_debug=1\b/.test(location.search);
 const framed = window.self !== window.top; // the draft preview inside "Bestil en hjemmeside"
 const born = performance.now();
@@ -36,6 +49,7 @@ export const DESIGN_NAMES = { 1: 'klassisk', 4: 'mosaik', 5: 'minimal' };
 let queue = [];
 let timer = null;
 let leadSent = false;
+let way = 'vent'; // 'vent' (waiting for an answer, or for Google's tag), 'google' or 'server'
 
 // Engagement time: visible milliseconds since the last event (GA4 sums these)
 let activeSince = document.visibilityState === 'visible' ? performance.now() : null;
@@ -56,34 +70,66 @@ const page = () => {
   return { location: url.href, title: document.title, referrer: document.referrer || '' };
 };
 
-function flush() {
+// `now`: the visitor is leaving, so what is waiting for an answer goes to our own count
+function flush(now = false) {
   clearTimeout(timer); timer = null;
-  if (optOut) { queue = []; return; }
-  if (!queue.length) return;
-  const body = JSON.stringify({
-    page: page(),
-    device: { screen: `${screen.width}x${screen.height}`, language: navigator.language || '' },
-    events: queue.splice(0, 20)
-  });
-  const sent = navigator.sendBeacon && navigator.sendBeacon(ENDPOINT, new Blob([body], { type: 'application/json' }));
-  if (!sent) fetch(ENDPOINT, { method: 'POST', body, headers: { 'Content-Type': 'application/json' }, keepalive: true }).catch(() => {});
-  if (queue.length) flush();
+  if (silent() || !counted) { queue = []; return; }
+  if (!queue.length || (way === 'vent' && !now)) return;
+  const here = page(), samtykke = choiceWord();
+  // An event belongs to the address it happened on, also when it has waited while the address changed
+  const moved = e => e.page.location !== here.location;
+  if (way === 'google') {
+    queue.splice(0).forEach(e => sendGoogle(e.name, { ...e.params, samtykke, ...(moved(e) ? { page_location: e.page.location, page_title: e.page.title } : {}) }));
+    return;
+  }
+  const events = queue.splice(0, 20).map(e => ({ name: e.name, params: { ...e.params, samtykke }, age: Math.max(0, Date.now() - e.at), ...(moved(e) ? { page: e.page } : {}) }));
+  const body = JSON.stringify({ page: here, device: { screen: `${screen.width}x${screen.height}`, language: navigator.language || '' }, events });
+  // After a yes the count goes to /api/maal (the same function), which is not on the ad blockers' lists.
+  // text/plain is a plain request, so the subdomains can send it to webleads.dk without asking first.
+  const url = HOME + (choice() && choice().stat ? '/api/maal' : '/api/collect');
+  const sent = navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }));
+  if (!sent) fetch(url, { method: 'POST', body, headers: { 'Content-Type': 'text/plain' }, mode: 'no-cors', credentials: 'include', keepalive: true }).catch(() => {});
+  if (queue.length) flush(now);
 }
 
 export function track(name, params = {}) {
   try {
     if (name === 'generate_lead') leadSent = true;
-    fromAnalytics(name, params);
+    adsConversion(name, params);
     // What the visitor sells (segment.js): on every event, so all of GA4 can be split by it
     const p = { segment: document.documentElement.dataset.seg || 'ukendt', ...params, page_type: pageType, engagement_time_msec: takeEngagement() };
-    if (debug) { p.debug_mode = 1; console.info('[wl]', name, p); }
-    queue.push({ name, params: p });
-    if (!timer) timer = setTimeout(flush, 1500);
+    if (debug) { p.debug_mode = 1; console.info('[wl]', way, name, p); }
+    // Before an answer nothing goes to Meta: `own` waits with the event until there is a yes to ads
+    if (choice()) fromAnalytics(name, params);
+    queue.push({ at: Date.now(), page: page(), name, params: p, own: choice() ? null : params });
+    // A lead is too important to wait for an answer
+    if (way === 'google') flush();
+    else if (!choice() && (name === 'generate_lead' || queue.length > 150)) flush(true);
+    else if (way === 'server' && !timer) timer = setTimeout(flush, 1500);
   } catch (x) { /* analytics must never break the page */ }
 }
 // The contact form hands its lead on to /tak/<side>, which counts it (assets/js/show/tak.js). This tells the
 // form page that the form was sent, so leaving it for the thank-you page is not a form_abandon.
 export function leadDone() { leadSent = true; }
+
+// The answer in the cookie box: right away when there is one from before, and every time it changes
+onChoice(c => {
+  if (c.ads) queue.forEach(e => { if (e.own) fromAnalytics(e.name, e.own); });
+  queue.forEach(e => { e.own = null; });
+  if (!c.stat) {
+    stopGoogle();
+    if (c.ads) startGoogle(c);
+    way = 'server';
+    flush();
+    return;
+  }
+  way = 'vent';
+  startGoogle(c).then(ok => {
+    if (!choice().stat) return; // changed to a no in the meantime
+    way = ok ? 'google' : 'server';
+    flush();
+  });
+});
 // For scripts that should not import this file: document.dispatchEvent(new CustomEvent('wl:track', { detail: { name, params } }))
 document.addEventListener('wl:track', e => { if (e.detail && e.detail.name) track(e.detail.name, e.detail.params || {}); });
 
@@ -130,15 +176,29 @@ function draftContext() {
   return out;
 }
 
+// Where the visit comes from, in GA4's own words. Google's tag finds this itself; our own count has to say it.
+function sourceOf(q) {
+  const get = k => clip(q.get('utm_' + k), 100) || undefined;
+  if (get('source')) return { source: get('source'), medium: get('medium') || '(not set)', campaign: get('campaign'), term: get('term'), content: get('content') };
+  if (q.has('gclid') || q.has('gbraid') || q.has('wbraid')) return { source: 'google', medium: 'cpc' };
+  if (q.has('msclkid')) return { source: 'bing', medium: 'cpc' };
+  let host = '';
+  try { host = new URL(document.referrer).hostname.replace(/^www\./, ''); } catch (x) { /* no referrer */ }
+  if (!host) return null;
+  if (host === location.hostname.replace(/^www\./, '') || /(^|\.)webleads\.dk$/.test(host)) return { internal: true };
+  const engine = host.match(/(?:^|\.)(google|bing|duckduckgo|yahoo|ecosia|qwant|startpage|yandex|baidu)\.[a-z.]+$/);
+  // mail.google.com, docs.google.com and the like are links, not searches
+  if (engine && !/^(mail|docs|drive|sites|classroom|calendar)\./.test(host)) return { source: engine[1], medium: 'organic' };
+  return { source: clip(host, 100), medium: 'referral' };
+}
+
 {
   const q = new URLSearchParams(location.search);
-  const utm = { source: q.get('utm_source'), medium: q.get('utm_medium'), campaign: q.get('utm_campaign'), term: q.get('utm_term'), content: q.get('utm_content') };
-  Object.keys(utm).forEach(k => utm[k] == null && delete utm[k]);
-  if (Object.keys(utm).length) track('campaign_details', utm);
+  const from = sourceOf(q);
+  if (from && !from.internal && !framed) track('campaign_details', Object.fromEntries(Object.entries(from).filter(([, v]) => v !== undefined)));
 
-  let consent = 'ikke-valgt';
-  try { const c = localStorage.getItem('wl-meta-consent'); if (c) consent = c === 'granted' ? 'ja' : 'nej'; } catch (x) { /* blocked storage */ }
   const ctx = {
+    kilde: !from ? 'direkte' : from.internal ? 'intern' : clip(`${from.source} / ${from.medium}`, 100),
     viewport: `${innerWidth}x${innerHeight}`,
     orientation: innerWidth > innerHeight ? 'liggende' : 'staaende',
     input: mq('(pointer: coarse)') ? 'touch' : 'mus',
@@ -146,13 +206,19 @@ function draftContext() {
     reduced_motion: mq('(prefers-reduced-motion: reduce)') ? 'ja' : 'nej',
     connection: (navigator.connection && navigator.connection.effectiveType) || 'ukendt',
     ad_click: q.has('gclid') || q.has('gbraid') || q.has('wbraid') ? 'google' : q.has('fbclid') ? 'meta' : 'nej',
-    entry_hash: location.hash ? clip(location.hash, 40) : 'ingen',
-    meta_consent: consent
+    entry_hash: location.hash ? clip(location.hash, 40) : 'ingen'
   };
   if (pageType.startsWith('udkast')) Object.assign(ctx, draftContext());
   // The preview inside "Bestil en hjemmeside" is not a page view of its own
   track(framed ? 'preview_view' : 'page_view', ctx);
   if (pageType === '404') track('page_not_found', { link_url: clip(location.pathname, 100) });
+}
+
+// Events from scripts that ran before this file, and from now on
+{
+  const early = Array.isArray(window.wlTrack) ? window.wlTrack : [];
+  window.wlTrack = { push: ([name, params]) => track(name, params || {}) };
+  early.forEach(e => window.wlTrack.push(e));
 }
 
 /* -------- Clicks -------- */
@@ -172,13 +238,18 @@ function clickEvent(el) {
     p.method = /^tel/i.test(href) ? 'telefon' : /^sms/i.test(href) ? 'sms' : 'mail';
   } else if (href && !/^(#|javascript:)/i.test(href)) {
     const u = new URL(href, location.href);
-    if (u.origin !== location.origin) { name = 'outbound_click'; p.link_domain = u.hostname; p.link_url = clip(u.origin + u.pathname, 100); p.outbound = 'true'; }
-    else { name = 'nav_click'; p.link_url = clip(u.pathname + u.hash, 100); }
+    if (u.origin !== location.origin && !/(^|\.)webleads\.dk$/.test(u.hostname)) { name = 'outbound_click'; p.link_domain = u.hostname; p.link_url = clip(u.origin + u.pathname, 100); p.outbound = 'true'; }
+    else { name = 'nav_click'; p.link_url = clip((u.origin === location.origin ? '' : u.hostname) + u.pathname + u.hash, 100); }
   } else if (href) {
     name = 'nav_click'; p.link_url = clip(href, 100);
   }
   // Buttons we named ourselves (data-event) keep their own event
   if (el.dataset.event && name !== 'contact_click' && name !== 'outbound_click') name = 'cta_click';
+  // A link can bring its own event and details, e.g. data-track="shop_click" data-track-p='{"shop":"…"}'
+  if (el.dataset.track) {
+    name = el.dataset.track;
+    try { Object.assign(p, JSON.parse(el.dataset.trackP || '{}')); } catch (x) { /* only the name then */ }
+  }
   if (pageType.startsWith('udkast')) { p.click_type = name.replace('_click', ''); name = 'udkast_click'; }
   track(name, p);
 }
@@ -208,6 +279,12 @@ document.addEventListener('click', e => {
     deads++;
     track('dead_click', { link_text: labelOf(t).slice(0, 40), element_type: t.tagName.toLowerCase(), section: sectionOf(t) });
   }
+}, true);
+
+// The middle mouse button opens a link in a new tab, and is not a "click" to the browser
+document.addEventListener('auxclick', e => {
+  const el = e.button === 1 && e.isTrusted && e.target.closest && e.target.closest('a[href]');
+  if (el) clickEvent(el);
 }, true);
 
 /* -------- Scroll depth -------- */
@@ -263,14 +340,14 @@ setInterval(() => {
 let hiddenAt = 0;
 let isHidden = false;
 const goneNow = () => {
-  if (isHidden) return flush();
+  if (isHidden) return flush(true);
   isHidden = true;
   if (activeSince !== null) { banked += performance.now() - activeSince; activeSince = null; }
   leave();
   onHide.forEach(f => { try { f(); } catch (x) { /* keep going */ } });
   track('user_engagement', { seconds: active });
   hiddenAt = performance.now();
-  flush();
+  flush(true);
 };
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') return goneNow();
@@ -311,6 +388,8 @@ if (!framed && mq('(pointer: fine)')) {
 const bucket = n => (n <= 10 ? '1-10' : n <= 50 ? '11-50' : n <= 200 ? '51-200' : '200+');
 document.querySelectorAll('form[data-form]').forEach(form => {
   const formName = form.dataset.form || 'kontakt';
+  // Google's tag sends its own form_start with the form's name
+  if (!form.getAttribute('name')) form.setAttribute('name', formName);
   const fname = el => el.name || el.id.replace(/^f-/, '') || 'felt';
   const real = el => el.matches && el.matches('input, textarea, select') && el.type !== 'hidden' && el.tabIndex >= 0 && !el.matches('.hp');
   const used = new Set(), filled = new Set(), bad = new Set();
@@ -348,7 +427,7 @@ document.querySelectorAll('form[data-form]').forEach(form => {
   addEventListener('error', e => {
     if (e instanceof ErrorEvent) {
       // Only our own scripts; extensions and other sites are not ours to fix
-      if (js >= 5 || !e.filename || !e.filename.startsWith(location.origin)) return;
+      if (js >= 5 || !e.filename || !(e.filename.startsWith(location.origin) || e.filename.startsWith(HOME))) return;
       js++;
       track('js_error', { error_message: clip(e.message, 100), source: file(e.filename), line: e.lineno || 0 });
     } else if (e.target && e.target !== window && res < 5) {

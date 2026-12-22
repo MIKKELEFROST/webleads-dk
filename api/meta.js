@@ -3,12 +3,14 @@
 // Each event carries the same event_id as the browser pixel, so Meta counts it once.
 
 import { sendToMeta, userData } from './_meta.js';
+import { keepCookies } from './_cookies.js';
 
-const EVENTS = new Set(['PageView', 'ViewContent', 'CustomizeProduct', 'Contact', 'Scroll', 'CTAClick', 'RemoveAddon', 'SectionView', 'FormStart', 'FormError', 'EngagedVisit', 'InitiateCheckout', 'BestilStep']);
+const EVENTS = new Set(['PageView', 'ViewContent', 'CustomizeProduct', 'Contact', 'Scroll', 'CTAClick', 'RemoveAddon', 'SectionView', 'FormStart', 'FormError', 'EngagedVisit', 'InitiateCheckout', 'BestilStep', 'Search', 'ShopClick']);
 const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|pingdom|uptime/i;
 const SITE = 'https://webleads.dk/';
 
-const pageUrl = v => (typeof v === 'string' && /^https:\/\/(www\.)?webleads\.dk\//.test(v) ? v.slice(0, 500) : SITE);
+// Every webleads.dk address, so events from shopping.webleads.dk keep their own page
+const pageUrl = v => (typeof v === 'string' && /^https:\/\/([a-z0-9-]+\.)*webleads\.dk\//.test(v) ? v.slice(0, 500) : SITE);
 const clean = p => {
   const out = {};
   if (!p || typeof p !== 'object') return out;
@@ -25,6 +27,7 @@ export default async function handler(req, res) {
     res.setHeader('Allow', 'POST');
     return res.status(405).end();
   }
+  keepCookies(req, res);
   if (!process.env.META_CAPI_TOKEN || BOT.test(String(req.headers['user-agent'] || ''))) return res.status(204).end();
 
   const body = typeof req.body === 'string' ? safeJson(req.body) : (req.body || {});

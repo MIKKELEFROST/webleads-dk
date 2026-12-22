@@ -4,7 +4,7 @@
 // phone and saves a screenshot of it.
 //
 //   node scripts/dev/server.mjs 8790 &                       (or any server with the built site)
-//   node scripts/dev/check-pages.mjs [--click] [--base http://127.0.0.1:8790] [--out /tmp/webleads-check]
+//   node scripts/dev/check-pages.mjs [--click] [--mode desktop|phone|reduce] [--base http://127.0.0.1:8790] [--out /tmp/webleads-check]
 //
 // Needs Playwright with Chromium (preinstalled in the cloud sessions). Google Fonts are fetched once and
 // served from memory, /api/ is answered with 204, and the cookie box is hidden.
@@ -24,7 +24,7 @@ const PAGES = ['/', '/resultater', ...services.map(s => '/services/' + s.slug)];
 const fonts = new Map();
 const b = await chromium.launch(), rep = [];
 let bad = 0;
-for (const mode of ['desktop', 'phone', 'reduce']) {
+for (const mode of ['desktop', 'phone', 'reduce'].filter(m => arg('--mode', m) === m)) {
   const ctx = await b.newContext(mode === 'phone' ? { ...devices['iPhone 13'], deviceScaleFactor: 1 } : { viewport: { width: 1440, height: 900 }, reducedMotion: mode === 'reduce' ? 'reduce' : 'no-preference' });
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, async r => {
     const u = r.request().url();
@@ -32,11 +32,11 @@ for (const mode of ['desktop', 'phone', 'reduce']) {
     catch { r.fulfill({ status: 204, body: '' }); }
   });
   await ctx.route(/\/api\//, r => r.fulfill({ status: 204, body: '' }));
-  for (const path of PAGES) {
+  const visit = async path => {
     const p = await ctx.newPage(), errs = [];
     p.on('pageerror', e => errs.push('JS ' + e.message.slice(0, 120)));
     p.on('console', m => { if (m.type() === 'error' && !/fonts|favicon/.test(m.text())) errs.push('console ' + m.text().slice(0, 120)); });
-    p.on('requestfailed', r => { if (!/\/api\/|fonts\./.test(r.url())) errs.push('failed ' + r.url()); });
+    p.on('requestfailed', r => { if (!/\/api\/|fonts\.|^(sms|tel|mailto):/.test(r.url())) errs.push('failed ' + r.url()); }); // a phone link has no app to open here
     await p.goto(BASE + path, { waitUntil: 'networkidle' });
     await p.addStyleTag({ content: '.cc{display:none!important}' });
     const H = await p.evaluate(() => document.body.scrollHeight);
@@ -53,15 +53,17 @@ for (const mode of ['desktop', 'phone', 'reduce']) {
       }
       note = ` (${n} klik)`;
     }
-    const ov = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    const ov = await p.evaluate(w => Math.max(document.documentElement.scrollWidth, innerWidth) - w, p.viewportSize().width); // on a phone innerWidth grows with a page that is too wide
     if (ov > 1) errs.push('overflow ' + ov + 'px');
     if (errs.length) bad++;
     rep.push(`${mode.padEnd(7)} ${path.padEnd(32)} ${errs.length ? errs.join(' | ') : 'ok'}${note}`);
     await p.close();
-  }
+  };
+  const todo = [...PAGES];
+  await Promise.all([1, 2].map(async () => { while (todo.length) await visit(todo.shift()); })); // two pages at a time
   await ctx.close();
 }
 await b.close();
-console.log(rep.join('\n'));
+console.log(rep.sort().join('\n'));
 if (CLICK) console.log('\nScreenshots: ' + OUT);
 process.exit(bad ? 1 : 0);

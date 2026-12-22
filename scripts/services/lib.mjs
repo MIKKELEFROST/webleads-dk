@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { SITE, services, pages, front, segments, groups, short } from './data.mjs';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const V = { css: '20261208a', js: '20261208b' };
+export const V = { css: '20261222a', js: '20261222a' };
 export const GENERATED = '<!-- Genereret af scripts/services/build.mjs (indhold i scripts/services/). Ret der, ikke her. -->';
 
 /* What the visitor sells: the tabs above the menu (data.mjs → segments, assets/js/segment.js) */
@@ -113,7 +113,7 @@ export const WM = `<section class="wm" data-wm aria-hidden="true" data-sec="bund
     </section>`;
 
 export const FOOTER = `<footer class="footer">
-    <span>© 2026 Webleads</span><a href="https://www.instagram.com/webleads.dk/" target="_blank" rel="noopener" data-event="Footer: Instagram">Instagram</a><a href="/privatliv">Privatlivspolitik</a><a href="/privatliv#meta" data-consent-open>Cookies</a><span>CVR 45737632</span>
+    <span>© 2026 Webleads</span><a href="https://www.instagram.com/webleads.dk/" target="_blank" rel="noopener" data-event="Footer: Instagram">Instagram</a><a href="/privatliv">Privatlivspolitik</a><a href="/privatliv#cookies" data-consent-open>Cookies</a><span>CVR 45737632</span>
   </footer>`;
 
 export const MODAL = `<div class="modal" data-modal-root hidden role="dialog" aria-modal="true" aria-labelledby="m-title">
@@ -459,7 +459,7 @@ export function contact({ h2 = 'Klar til flere kunder?', lead, base, value, plac
           <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
           <p class="form__error" data-form-error hidden></p>
           <div style="display:flex"><button type="submit" class="form__submit" data-magnet data-burst>Send besked →</button></div>
-          <p class="form__note">Vi bruger dine oplysninger til at svare dig. Har du sagt ja til Meta Pixel, sender vi også din e-mail krypteret til Meta. Læs vores <a href="/privatliv">privatlivspolitik</a>.</p>
+          <p class="form__note">Vi bruger dine oplysninger til at svare dig. Har du sagt ja til annoncer i cookie-boksen, sender vi også din e-mail krypteret til Meta. Læs vores <a href="/privatliv">privatlivspolitik</a>.</p>
         </form>
         <div class="thanks" data-thanks hidden>
           <div class="thanks__h">Tak! 🎉</div>

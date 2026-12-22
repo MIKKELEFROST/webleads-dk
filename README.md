@@ -99,7 +99,12 @@ Checks (need Playwright with Chromium and a running server):
 node scripts/dev/check-pages.mjs [--click]   # every page × desktop/phone/reduced motion: JS errors, failed
                                              # requests, overflow, menu links; --click presses the showcase buttons
 node scripts/dev/check-prices.mjs            # price rules in the contact form and the webshop calculator
+node scripts/dev/check-boks.mjs              # the cookie box: covers no main button, fits in five languages, saves the answer
+node scripts/dev/check-tracking.mjs          # what Google and Meta get after a yes, a no and no answer, also on
+                                             # shopping (needs webleads-css-shopping next to this repo, built)
 ```
+
+`check-pages.mjs --mode desktop` (or `phone`, `reduce`) runs one part, so the three can run at the same time.
 
 The demo is loaded in an iframe and controlled from the parent page, so open the site over http, not `file://`.
 
@@ -137,9 +142,25 @@ A thin bar above the menu on every generated page and on `/services/hjemmesider`
 - **GA4**: every event carries `segment` (`ydelser`, `webshop` or `ukendt`), so every report can be split by it, leads included. `segment_choice` (`segment`, `previous`, `segment_source` faner/bund, `nudge` ja/nej) logs each choice, and `segment_nudge` (`action` vist/lukket/skjult, `nudge_type` boble/bund) the bubble and the card. Register `segment`, `previous`, `segment_source`, `nudge`, `action` and `nudge_type` under Admin → Custom definitions (event scope).
 - `/services/hjemmesider` is edited by hand; the build keeps its tabs and head script (between `seg-head:start`/`seg-bar:start` markers) and its main.css/main.js versions in step.
 
-## Analytics (GA4, first-party)
+## Cookie box
 
-`assets/js/analytics.js` batches events and posts them to `/api/collect` (`api/collect.js`), which forwards them to Google Analytics 4 with the Measurement Protocol. No Google script runs in the browser, and nothing is stored on the visitor's device: the client id is a hash of IP + user agent + the current day.
+`assets/js/samtykke.js` asks once, for every webleads.dk address (webleads.dk, shopping.webleads.dk …), in the language of the page (da, sv, nb, fi, nl). It is small on purpose, so it does not cover the main button on a first visit; "Læs mere" unfolds the two purposes (Statistik, Annoncer) so the visitor can say yes to one of them. The answer is kept for a year in the cookie `wl-samtykke` on `.webleads.dk` (two digits: statistics, ads). `[data-consent-open]` ("Cookies" in the footer) opens it again. Visitors with Global Privacy Control or Do Not Track are not asked. Customer drafts never ask and never load anything from Google or Meta.
+
+| Answer | Google Analytics | Meta |
+|---|---|---|
+| Ja tak | Google's own tag (`assets/js/google.js`), with cookies | Meta Pixel + Conversions API |
+| Nej tak | Our own count without cookies (`/api/collect`) | Nothing |
+| No answer | Nothing while the page is open; our own count when the visitor leaves | Nothing |
+
+That visits are counted after a "Nej tak" as well is Mikkel's decision (22 Dec 2026), and the box and `/privatliv` say so.
+
+## Analytics (GA4)
+
+`assets/js/analytics.js` measures everything and picks one way per event, so nothing is counted twice:
+
+- **Google's own tag** after a yes. It gives real visits, traffic sources and returning visitors. The cookies are shared by webleads.dk and its subdomains, so a visit that moves from webleads.dk to shopping.webleads.dk is one visit. GA4's "Forbedret måling" is on, so the tag sends `form_start`, `user_engagement` and `scroll` at 90 % itself, and we leave ours out (`AUTO` in `google.js`).
+- **Our own count** after a no, for visitors who leave without answering, and on customer drafts: `/api/collect` (`api/collect.js`) passes the events on with the Measurement Protocol. Nothing is stored on the visitor's device: the client id is a hash of IP + user agent + the current day, and a session is the same visitor in the same clock hour. The page says where the visit came from (`campaign_details`).
+- **After a yes, but with an ad blocker** that stops Google's tag: the same count under `/api/maal`, with the visitor number the tag would have used.
 
 Set in Vercel → Settings → Environment Variables, then redeploy:
 
@@ -149,20 +170,24 @@ Set in Vercel → Settings → Environment Variables, then redeploy:
 | `GA4_API_SECRET`      | yes      | Same stream → Measurement Protocol API secrets → Create |
 | `GA4_DEBUG`           | no       | `1` sends to GA4's validation endpoint and logs the result |
 
-Without the API secret the endpoint accepts events and drops them. Visitors with Global Privacy Control or Do Not Track switched on send nothing. Keep `privatliv/index.html` in step if you change what is collected. A session is the same visitor in the same clock hour (set by `api/collect.js`), so the pages of a visit belong together without cookies. Only events on the list in `api/collect.js` are passed on; add new ones there.
+Without the API secret the endpoint accepts events and drops them. Only visits on webleads.dk addresses are counted, never previews. Visitors with Global Privacy Control or Do Not Track send nothing, unless they say yes under "Cookies". Keep `privatliv/index.html` (and the five privacy pages in webleads-css-shopping) in step if you change what is collected. Only events on the list in `api/collect.js` are passed on by our own count; add new ones there.
+
+**Subdomains** load the same file: `<script type="module" src="https://webleads.dk/assets/js/analytics.js"></script>` plus `data-page` and `data-privacy` on `<html>`. A script there can push events before the file has loaded: `(window.wlTrack = window.wlTrack || []).push(['search', { search_term: 'padel' }])`, and a link can bring its own event with `data-track="shop_click" data-track-p='{"shop":"…"}'`.
+
+**Google Ads:** import `generate_lead` from GA4, or fill in `ADS_ID` and `ADS_LEAD_LABEL` in `google.js`, and every lead with a yes to ads is also sent as a conversion.
 
 **Debug:** open any page with `?wl_debug=1`. Every event is logged in the browser console and shows up live in GA4 → Admin → DebugView.
 
 ## Tracking
 
-Every event carries `page_type` (`forside`, `service_hjemmesider`, `service_<slug>` such as `service_google-ads`, `bestil`, `privatliv`, `referencer`, `udkast`, `udkast_preview`, `404`; set with `data-page` on `<html>`). Nothing the visitor types is ever sent: not names, e-mails, phone numbers, company names or messages. A draft's `?d=…` (the visitor's answers) is replaced with `d=-` before anything leaves the browser, and again on the server.
+Every event carries `segment` (what the visitor sells), `samtykke` (`ja`, `nej`, `kun-statistik`, `kun-annoncer`, `ikke-valgt`) and `page_type` (`forside`, `service_hjemmesider`, `service_<slug>` such as `service_google-ads`, `bestil`, `privatliv`, `referencer`, `udkast`, `udkast_preview`, `404`; set with `data-page` on `<html>`). Nothing the visitor types is ever sent: not names, e-mails, phone numbers, company names or messages. The one exception is the search box on shopping.webleads.dk: the words are sent as `search_term`, unless they look like an e-mail or a number. A draft's `?d=…` (the visitor's answers) is replaced with `d=-` before anything leaves the browser, and again on the server.
 
 **Automatic on every page** (`assets/js/analytics.js`):
 
 | Event | When | Parameters |
 |---|---|---|
-| `page_view` | A page opens (`preview_view` for the draft preview inside the order flow) | `viewport`, `orientation`, `input` (touch/mus), `color_scheme`, `reduced_motion`, `connection`, `ad_click` (google/meta/nej), `entry_hash`, `meta_consent`; on drafts also `fag`, `design`, `draft_page`, `draft_kind` |
-| `campaign_details` | The address has UTM tags | `source`, `medium`, `campaign`, `term`, `content` |
+| `page_view` | A page opens (`preview_view` for the draft preview inside the order flow) | `viewport`, `orientation`, `input` (touch/mus), `color_scheme`, `reduced_motion`, `connection`, `ad_click` (google/meta/nej), `entry_hash`, `kilde` (where the visit came from: `google / organic`, `direkte`, `intern` …); on drafts also `fag`, `design`, `draft_page`, `draft_kind` |
+| `campaign_details` | Our own count only: the visit comes from an ad, a search engine or another site | `source`, `medium`, `campaign`, `term`, `content` |
 | `cta_click` | A button we named with `data-event` | `button`, `link_text`, `link_url`, `section` |
 | `nav_click` | An internal link or anchor | `link_text`, `link_url`, `section` |
 | `outbound_click` | A link to another site | `link_text`, `link_url`, `link_domain`, `outbound` |
@@ -189,15 +214,17 @@ Every event carries `page_type` (`forside`, `service_hjemmesider`, `service_<slu
 
 **Bestil en hjemmeside** (`assets/js/bestil.js`): `bestil_open` (`from` incl. saadan, `resumed`, `prefilled` ja when trade, name and town came from "Sådan virker det"), `bestil_step_view` (`step`, `step_name`, `direction`), one event per finished step: `bestil_1_fag` (`fag`), `bestil_2_virksomhed` (`has_year`, `team_size`), `bestil_3_behov` (`functions`, `functions_count`, `has_site`), `bestil_4_stil` (`design`, `theme`, `theme_changed`), `bestil_5_kontakt` (`has_phone`, `has_message`, `contact_method` ring/sms/mail, `contact_time`), all with `seconds`; plus `bestil_step` (the same, as one event), `bestil_choice` (`choice_group` incl. farvetema/kontaktform/kontakttid, `choice`, `choice_action` valgt/fravalgt), `bestil_field` (`field_name`, filled), `bestil_back`, `bestil_submit`, `generate_lead` (`form_name` bestil), `bestil_error`, `bestil_udkast_vist` (`fag`, `design`, `theme`, `view`, `receipt`, `seconds_total`), `bestil_result_change` (`change_type` visning/design/farvetema/baggrund/egne_farver), `bestil_forslag` (a new suggestion: `trigger` knap/mere-farve/mere-enkel/mere-moderne/mere-klassisk/anden-tekst/andre-billeder, `number`, `design`, `theme`), `bestil_forslag_nav` (`direction` frem/tilbage, `number`), `bestil_favorit` (`action` gemt/fjernet, `number`, `design`, `theme`), `bestil_oensker_sendt` (`result`, `has_text`, `favourites`, `suggestions`, `nudges`; never the text), `bestil_draft_open`, `bestil_link_copy`, `bestil_close` (`step` 1–6, `finished`, `seconds_total`).
 
-**Customer drafts** (`udkast/_faelles/udkast.js`): `udkast_farve` (`colour` on hand-made drafts, `theme` on instant drafts), `udkast_faerdig_click` (back to webleads.dk), `udkast_bar_close`, `udkast_form_try`. **Cookie box** (`meta-pixel.js`, through a `wl:track` DOM event): `consent_view` (`trigger` automatisk/link), `consent_choice` (`choice` ja/nej, `seconds`). **Referencer:** `reference_filter` (`filter`, `results`).
+**Customer drafts** (`udkast/_faelles/udkast.js`): `udkast_farve` (`colour` on hand-made drafts, `theme` on instant drafts), `udkast_faerdig_click` (back to webleads.dk), `udkast_bar_close`, `udkast_form_try`. **Cookie box** (`samtykke.js`, through a `wl:track` DOM event): `consent_view` (`trigger` automatisk/link), `consent_more` ("Læs mere"), `consent_choice` (`choice` ja/nej/kun-statistik/kun-annoncer, `seconds`). **Referencer:** `reference_filter` (`filter`, `results`).
 
-**In GA4:** mark `generate_lead` (both forms; `form_name` tells them apart, `form_page` and the `/tak/<side>` address tell the pages apart) and `contact_click` as key events. Register the parameters you want in reports under Admin → Custom definitions (event scope): `page_type`, `section`, `button`, `element_type`, `method`, `click_type`, `popup`, `popup_type`, `popup_name`, `addon`, `faq_question`, `step`, `step_name`, `choice_group`, `choice`, `choice_action`, `field_name`, `form_name`, `form_page`, `segment`, `previous`, `segment_source`, `nudge`, `nudge_type`, `via`, `fag`, `design`, `theme`, `trigger`, `contact_method`, `contact_time`, `metric_name`, `metric_rating`, `copied_type`, `input`, `ad_click`, `meta_consent`, and the metrics `seconds` (seconds) and `metric_value`. `link_text`, `link_url`, `link_domain`, `outbound` and `percent_scrolled` are built in.
+**Webleads Shopping** (shopping.webleads.dk, webleads-css-shopping): `search`, `filter_change`, `sort_change`, `load_more`, `select_item` and `view_item` (with GA4's `items`), `shop_click` (`shop`, `product`, `price`, `currency`, `affiliate`: a click to a shop), `item_missing`, `load_error`, `form_error`, and `generate_lead` (`form_name` css_tilmelding, `countries`) from the sign-up form.
+
+**In GA4:** mark `generate_lead` (all forms; `form_name` tells them apart, `form_page` and the `/tak/<side>` address tell the pages apart), `contact_click` and `shop_click` as key events. Register the parameters you want in reports under Admin → Custom definitions (event scope): `page_type`, `section`, `button`, `element_type`, `method`, `click_type`, `popup`, `popup_type`, `popup_name`, `addon`, `faq_question`, `step`, `step_name`, `choice_group`, `choice`, `choice_action`, `field_name`, `form_name`, `form_page`, `segment`, `previous`, `segment_source`, `nudge`, `nudge_type`, `via`, `fag`, `design`, `theme`, `trigger`, `contact_method`, `contact_time`, `metric_name`, `metric_rating`, `copied_type`, `input`, `ad_click`, `kilde`, `samtykke`, `shop`, and the metrics `seconds` (seconds) and `metric_value`. `link_text`, `link_url`, `link_domain`, `outbound` and `percent_scrolled` are built in.
 
 ## Meta Pixel and Conversions API (only with consent)
 
-`assets/js/meta-pixel.js` asks the visitor once (a small box, bottom left) whether we may use Meta Pixel `2323320305173396`. Nothing is loaded from Meta and no cookies are set until they say yes. The answer is kept in `localStorage` (`wl-meta-consent`); any element with `data-consent-open` (the "Cookies" link in the footer, the button in the privacy policy) opens the question again, and saying no revokes the pixel and deletes `_fbp`/`_fbc`. Visitors with Global Privacy Control or Do Not Track are not asked.
+`assets/js/meta-pixel.js` loads Meta Pixel `2323320305173396` after a yes to ads in the cookie box, on webleads.dk and every subdomain. Nothing is loaded from Meta and no Meta cookies are set until then, and a no afterwards revokes the pixel and deletes `_fbp`/`_fbc`. The two cookies are shared by all webleads.dk addresses, and we set them ourselves when Meta's script is blocked, so a lead can still be matched to the ad the visitor clicked.
 
-Every event is sent twice with the same `event_id`, so Meta counts it once: from the browser (`fbq`) and from our server through `/api/meta` (`api/meta.js` → `api/_meta.js`, the Conversions API). The Lead is sent by `/api/contact` instead, with the e-mail and name hashed (SHA-256). The message itself is never sent to Meta.
+Every event is sent twice with the same `event_id`, so Meta counts it once: from the browser (`fbq`) and from our server through `/api/meta` (`api/meta.js` → `api/_meta.js`, the Conversions API). The Lead is sent by `/api/contact`, `/api/bestil` and `/api/css` instead, with the e-mail and name hashed (SHA-256). The message itself is never sent to Meta.
 
 | Event | When |
 |---|---|
@@ -211,8 +238,9 @@ Every event is sent twice with the same `event_id`, so Meta counts it once: from
 | `CTAClick` | Any element with `data-event` (`button` = its label) |
 | `FormStart` / `FormError` | First focus in the contact form / sending failed |
 | `EngagedVisit` | 30 s, 1, 2 and 5 minutes of active time |
+| `Search` / `ViewContent` / `ShopClick` | On shopping.webleads.dk: a search, a product, a click to a shop (the shop's price is sent as `price`, never as `value`, because it is not our income) |
 
-The custom events come from `analytics.js` (`fromAnalytics`), so a new GA4 event can be passed on to Meta by adding it to `FROM_GA` in `meta-pixel.js`. Use `metaTrack(event, params)` for anything else. The pixel runs on the front page, the service pages and `/privatliv`; keep `privatliv/index.html` in step if you change what is sent.
+The custom events come from `analytics.js` (`fromAnalytics`), so a new GA4 event can be passed on to Meta by adding it to `FROM_GA` in `meta-pixel.js`. Use `metaTrack(event, params)` for anything else. The pixel runs on every page except customer drafts; keep `privatliv/index.html` in step if you change what is sent.
 
 Set in Vercel → Settings → Environment Variables, then redeploy:
 

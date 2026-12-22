@@ -15,6 +15,7 @@ http.createServer(async (req, res) => {
   let path = decodeURIComponent(url.pathname);
   const query = Object.fromEntries(url.searchParams);
   let m;
+  if (path === '/api/maal') path = '/api/collect';
   if (path === '/mit-udkast') path = '/api/udkast';
   else if ((m = path.match(/^\/mit-udkast\/(ydelser|om-os|kontakt)$/))) { path = '/api/udkast'; query.side = m[1]; }
   if (path.includes('..')) { res.statusCode = 400; return res.end('bad path'); }
