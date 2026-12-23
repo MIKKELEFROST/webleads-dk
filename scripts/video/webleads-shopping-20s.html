@@ -1,0 +1,200 @@
+<!doctype html><html lang="da"><head><meta charset="utf-8">
+<!-- 20 sek. motion graphics om Webleads Shopping (Google CSS). Ordlyd: scripts/services/showcase/google-css-fakta.md.
+     Opdigtet butik og produkt (Lysvig Lamper) med Eksempel-mærke. Render: node scripts/video/render-video.mjs <denne fil> -->
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#fbfaf8;--ink:#111;--accent:#e0552b;--muted:#6b6760;--line:#ecebe7;--green:#2f9e5b;--yellow:#f2c14e;--cream:#f2ede4;
+  --ease:cubic-bezier(.16,1,.3,1);--W:1080px;--H:1920px}
+body{width:var(--W);height:var(--H);overflow:hidden;background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased;position:relative}
+body.wide{--W:1920px;--H:1080px}
+.d{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.045em;line-height:.98}
+.abs{position:absolute}
+/* reveal helpers: in = mask-up, out = fade/lift */
+.ln{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}.ln>span{display:block;animation:up .9s var(--ease) both}
+@keyframes up{from{transform:translateY(115%)}to{transform:none}}
+@keyframes fin{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes fout{from{opacity:1}to{opacity:0;transform:translateY(-24px);filter:blur(6px)}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.out{animation:fout .5s ease-in both}
+
+/* background: two soft drifting glows */
+.glow{position:absolute;border-radius:50%;filter:blur(120px);opacity:.55}
+.g1{width:900px;height:900px;background:#f6c7b4;left:-300px;top:-200px;animation:drift1 20s linear both}
+.g2{width:800px;height:800px;background:#efe4d0;right:-300px;bottom:-250px;animation:drift2 20s linear both}
+@keyframes drift1{to{transform:translate(260px,380px)}}
+@keyframes drift2{to{transform:translate(-240px,-300px)}}
+.grain{position:absolute;inset:0;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* scene text blocks */
+.cap{position:absolute;left:110px;right:110px;top:170px}
+.cap .d{font-size:92px}.cap.sm .d{font-size:74px}
+.cap .d em{font-style:normal;color:var(--accent)}
+
+/* the ad card */
+.cardpos{position:absolute;left:50%;top:600px;width:760px;margin-left:-380px}
+.card{width:760px;background:#fff;border-radius:40px;box-shadow:0 40px 90px -30px rgba(60,40,20,.28),0 0 0 1px var(--line);overflow:hidden;
+  transform-origin:50% 100%;animation:card 20s linear both}
+@keyframes card{
+  0%{opacity:0;transform:translateY(90px) scale(.9);filter:blur(0)}
+  3.5%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.45,0,.2,1)}
+  15%{transform:scale(1.12)}
+  15.01%{animation-timing-function:cubic-bezier(.16,1,.3,1)}
+  19%{transform:translateY(-392px) scale(.6)}
+  54%{opacity:1;transform:translateY(-392px) scale(.6);filter:blur(0);animation-timing-function:ease-in}
+  57%{opacity:0;transform:translateY(-430px) scale(.56);filter:blur(8px)}
+  100%{opacity:0}}
+.pimg{height:560px;background:linear-gradient(160deg,#f5efe5,#ece3d4);position:relative;display:grid;place-items:center}
+.pimg svg{width:330px;height:420px;margin-top:40px}
+.tag{position:absolute;left:28px;top:28px;background:var(--yellow);color:#111;font-weight:700;font-size:24px;padding:9px 18px;border-radius:999px;letter-spacing:.02em}
+.ptxt{padding:34px 42px 38px;display:flex;flex-direction:column;gap:10px}
+.ptitle{font-size:38px;font-weight:500;line-height:1.2}
+.pprice{font-size:50px;font-weight:700;letter-spacing:-.02em;margin-top:4px}
+.pshop{font-size:32px;color:var(--muted)}
+.pmeta{font-size:29px;color:var(--muted);display:flex;gap:16px;align-items:center}
+.stars{color:#e6a700;letter-spacing:.06em}
+.label{margin-top:12px;height:46px;overflow:hidden;position:relative;font-size:31px;font-weight:500;color:#1a5fd0;align-self:flex-start;padding:0 14px;margin-left:-14px;border-radius:12px}
+.label .roll{display:flex;flex-direction:column;animation:roll .7s var(--ease) 8.25s both}
+.label .roll span{height:46px;line-height:46px;white-space:nowrap}
+.label .roll span:last-child{color:var(--accent);font-weight:700}
+@keyframes roll{to{transform:translateY(-46px)}}
+.label::after{content:"";position:absolute;inset:0;border-radius:12px;border:3px solid var(--accent);opacity:0;animation:ring 20s linear both}
+@keyframes ring{0%,11%{opacity:0;transform:scale(1.25)}13.5%{opacity:1;transform:none}40%{opacity:1;border-color:var(--accent)}41.5%{opacity:1;border-color:var(--accent);background:rgba(224,85,43,.08)}54%{opacity:1}100%{opacity:1}}
+
+/* bid diagram */
+.bid{position:absolute;left:110px;right:110px;top:1230px;height:330px}
+.bid .rail{position:absolute;left:0;right:0;top:150px;height:2px;background:var(--line)}
+.gate{position:absolute;right:0;top:40px;width:170px;height:222px;border-radius:28px;border:4px solid #111;display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px;background:#fff}
+.gate span{font-weight:700;font-size:24px;letter-spacing:.06em;text-transform:uppercase}
+.gate::before{content:"";position:absolute;left:50%;top:34px;width:16px;height:96px;margin-left:-8px;border-radius:8px;background:var(--line)}
+.bar{position:absolute;left:0;top:116px;height:70px;display:flex}
+.bar .m{width:520px;height:70px;border-radius:20px 0 0 20px;background:#111;color:#fff;font-weight:700;font-size:28px;display:flex;align-items:center;padding-left:28px}
+.bar .s{width:130px;height:70px;border-radius:0 20px 20px 0;background:var(--accent);position:relative}
+.bar .s i{position:absolute;left:50%;top:92px;transform:translateX(-50%);font-style:normal;font-weight:700;font-size:26px;color:var(--accent);white-space:nowrap;opacity:0}
+.barA{animation:barA 20s linear both}
+.barA .s{animation:slice 20s linear both}
+.barA .s i{animation:fadein .4s ease 5.3s both}
+@keyframes barin{from{opacity:0;transform:translateX(-80px)}}
+@keyframes slice{0%,25%{transform:none;opacity:1}29%{transform:translate(30px,150px) rotate(14deg);opacity:0}100%{opacity:0;transform:translate(30px,150px) rotate(14deg)}}
+@keyframes barA{0%,18.5%{opacity:0;transform:translateX(-80px)}21.5%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.45,0,.2,1)}29%{transform:none}35%{transform:translateX(190px);opacity:1}40%{opacity:1;transform:translateX(190px)}41.5%{opacity:0;transform:translateX(190px)}100%{opacity:0}}
+.barB{opacity:0;animation:barB 20s linear both}
+.barB .m{background:var(--accent);border-radius:20px 0 0 20px}
+.barB .s{background:var(--accent);border-left:2px solid rgba(255,255,255,.35)}
+@keyframes barB{0%,41%{opacity:0;transform:translateX(-60px)}43%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.45,0,.2,1)}46%{transform:none}50%{transform:translateX(60px)}54%{opacity:1;transform:translateX(60px)}56%{opacity:0;transform:translateX(60px)}100%{opacity:0}}
+.gate{animation:gate 20s linear both}
+@keyframes gate{0%,18%{opacity:0;transform:translateX(40px);border-color:#111}21%{opacity:1;transform:none;border-color:#111}48%{border-color:#111;box-shadow:none}50%{border-color:var(--green);box-shadow:0 0 0 14px rgba(47,158,91,.14)}54%{opacity:1}56%{opacity:0}100%{opacity:0;border-color:var(--green)}}
+.bid .rail{animation:gone 20s linear both}
+@keyframes gone{0%,18%{opacity:0}21%,54%{opacity:1}56%,100%{opacity:0}}
+
+/* scene 4 & 5 & 6 */
+.big{position:absolute;left:110px;right:110px;top:560px}
+.big .d{font-size:128px}
+.big .num{font-size:330px;color:var(--accent);letter-spacing:-.06em;line-height:.9}
+.fine{position:absolute;left:110px;right:110px;bottom:200px;font-size:34px;line-height:1.45;color:var(--muted)}
+.checks{margin-top:70px;display:flex;flex-direction:column;gap:30px}
+.ck{display:flex;align-items:center;gap:26px;font-size:46px;font-weight:500}
+.ck b{flex:none;width:62px;height:62px;border-radius:50%;background:var(--green);display:grid;place-items:center}
+.ck b svg{width:34px;height:34px}
+.end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:34px}
+.end .logo{width:170px;height:170px;animation:pop .8s var(--ease) 18.1s both}
+@keyframes pop{0%{opacity:0;transform:scale(.5) rotate(-8deg)}100%{opacity:1;transform:none}}
+.end .d{font-size:100px}
+.end .url{font-size:40px;font-weight:500;color:var(--muted)}
+.end .chip{font-size:32px;font-weight:700;color:var(--accent);border:3px solid var(--accent);border-radius:14px;padding:10px 22px}
+
+/* ---------- 16:9 ---------- */
+.wide .g1{left:-200px;top:-400px}.wide .g2{right:-200px;bottom:-400px}
+.wide .cap{left:auto;right:110px;width:820px;top:170px}
+.wide .cap .d,.wide .cap.sm .d{font-size:72px}
+.wide .cardpos{left:160px;top:80px;margin-left:0;transform:scale(.84);transform-origin:0 0}
+.wide .card{animation-name:cardW}
+@keyframes cardW{
+  0%{opacity:0;transform:translateY(90px) scale(.9);filter:blur(0)}
+  3.5%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.45,0,.2,1)}
+  15%{transform:translateY(40px) scale(1.05)}
+  15.01%{animation-timing-function:cubic-bezier(.16,1,.3,1)}
+  19%{transform:translateY(0) scale(1)}
+  54%{opacity:1;transform:scale(1);filter:blur(0);animation-timing-function:ease-in}
+  57%{opacity:0;transform:translateY(-40px) scale(.94);filter:blur(8px)}
+  100%{opacity:0}}
+.wide .bid{left:auto;right:110px;width:820px;top:660px}
+.wide .bar .m{width:470px}.wide .bar .s{width:118px}
+@keyframes barAW{0%,18.5%{opacity:0;transform:translateX(-80px)}21.5%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.45,0,.2,1)}29%{transform:none}35%{transform:translateX(160px);opacity:1}40%{opacity:1;transform:translateX(160px)}41.5%{opacity:0;transform:translateX(160px)}100%{opacity:0}}
+.wide .barA{animation:barAW 20s linear both}
+.wide .big{top:200px;left:160px;right:160px}
+.wide .big .d{font-size:110px}.wide .big .num{font-size:260px}
+.wide .fine{left:160px;right:160px;bottom:110px;font-size:28px}
+.wide .checks{margin-top:50px;gap:24px}.wide .ck{font-size:40px}
+.wide .s5 .big{top:230px}
+.wide .end{gap:26px}.wide .end .d{font-size:104px}.wide .end .logo{width:140px;height:140px}
+</style></head><body>
+<script>if(location.hash==='#wide')document.body.classList.add('wide')</script>
+<div class="glow g1"></div><div class="glow g2"></div>
+
+<!-- S1 0–3 s -->
+<div class="cap" style="animation:fout .45s ease-in 2.1s both">
+  <div class="d"><span class="ln"><span style="animation-delay:.35s">Se på den</span></span><span class="ln"><span style="animation-delay:.48s"><em>sidste linje.</em></span></span></div>
+</div>
+
+<!-- card (S1–S3) -->
+<div class="cardpos"><div class="card">
+  <div class="pimg"><span class="tag">Eksempel</span>
+    <svg viewBox="0 0 330 420"><defs><radialGradient id="sh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+      <linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset=".6" stop-color="#f4e9d8"/><stop offset="1" stop-color="#e2d2ba"/></linearGradient>
+      <linearGradient id="bs" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a3632"/><stop offset=".5" stop-color="#6d655c"/><stop offset="1" stop-color="#2b2825"/></linearGradient></defs>
+      <ellipse cx="165" cy="398" rx="120" ry="16" fill="url(#sh)"/>
+      <path d="M110 395 Q165 372 220 395 Z" fill="url(#bs)"/><rect x="157" y="210" width="16" height="178" rx="6" fill="url(#bs)"/>
+      <circle cx="165" cy="140" r="122" fill="url(#gl)"/><ellipse cx="128" cy="96" rx="38" ry="22" fill="#fff" opacity=".7" transform="rotate(-30 128 96)"/>
+    </svg></div>
+  <div class="ptxt">
+    <div class="ptitle">Bordlampe Ellen, opalglas</div>
+    <div class="pprice">649,00 kr.</div>
+    <div class="pshop">Lysvig Lamper</div>
+    <div class="pmeta"><span class="stars">★★★★★</span><span>4,6 (128)</span><span>· Levering 2–3 dage</span></div>
+    <div class="label"><div class="roll"><span>Af Google</span><span>Af Webleads Shopping</span></div></div>
+  </div>
+</div></div>
+
+<!-- S2 3–8 s -->
+<div class="cap sm" style="animation:fout .45s ease-in 7.9s both">
+  <div class="d"><span class="ln"><span style="animation-delay:3.35s">Googles egen CSS</span></span><span class="ln"><span style="animation-delay:3.45s">trækker en <em>margin</em></span></span><span class="ln"><span style="animation-delay:3.55s">fra dit bud, før det</span></span><span class="ln"><span style="animation-delay:3.65s">kommer med i auktionen.</span></span></div>
+</div>
+<div class="bid">
+  <div class="rail"></div>
+  <div class="gate"><span>Auktionen</span></div>
+  <div class="bar barA"><div class="m">Dit bud</div><div class="s"><i>Margin</i></div></div>
+  <div class="bar barB"><div class="m">Hele buddet</div><div class="s"></div></div>
+</div>
+
+<!-- S3 8–11 s -->
+<div class="cap sm" style="animation:fout .45s ease-in 10.85s both">
+  <div class="d"><span class="ln"><span style="animation-delay:8.4s">Med <em>Webleads</em></span></span><span class="ln"><span style="animation-delay:8.5s"><em>Shopping</em> tæller</span></span><span class="ln"><span style="animation-delay:8.6s">hele buddet.</span></span></div>
+</div>
+
+<!-- S4 11–15 s -->
+<div class="s4" style="position:absolute;inset:0;animation:fout .5s ease-in 14.8s both">
+  <div class="big"><div class="d"><span class="ln"><span style="animation-delay:11.35s">Samme klik.</span></span></div>
+    <div class="d num"><span class="ln"><span style="animation-delay:11.65s">Op til 20%</span></span></div>
+    <div class="d"><span class="ln"><span style="animation-delay:11.9s">billigere.</span></span></div></div>
+  <div class="fine" style="animation:fin .7s var(--ease) 12.1s both">Google oplyser ikke marginens størrelse; 20% er branchens skøn. Hvor meget du får ud af det, afhænger af auktionen.</div>
+</div>
+
+<!-- S5 15–18 s -->
+<div class="s5" style="position:absolute;inset:0;animation:fout .5s ease-in 17.75s both">
+  <div class="big"><div class="d" style="font-size:250px;color:var(--accent)"><span class="ln"><span style="animation-delay:15.25s">Gratis.</span></span></div>
+  <div class="checks">
+    <div class="ck" style="animation:fin .6s var(--ease) 15.7s both"><b><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></b>Intet abonnement</div>
+    <div class="ck" style="animation:fin .6s var(--ease) 15.95s both"><b><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></b>Intet gebyr pr. klik</div>
+    <div class="ck" style="animation:fin .6s var(--ease) 16.2s both"><b><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></b>Dine kampagner styres som i dag</div>
+  </div></div>
+</div>
+
+<!-- S6 18–20 s -->
+<div class="end">
+  <svg class="logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#e0552b"/><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><polyline points="12,24 20.5,45 31,29 41.5,45 51,18"/><polyline points="42.2,24.4 51,18 53.5,28.6"/></g></svg>
+  <div class="d"><span class="ln"><span style="animation-delay:18.3s">Webleads Shopping</span></span></div>
+  <div class="chip" style="animation:fin .6s var(--ease) 18.6s both">Af Webleads Shopping</div>
+  <div class="url" style="animation:fin .6s var(--ease) 18.8s both">webleads.dk/services/google-css</div>
+</div>
+<div class="grain"></div>
+</body></html>
