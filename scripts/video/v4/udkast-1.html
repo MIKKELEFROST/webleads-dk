@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Webleads Shopping, udkast 1: op til 25% mere pr. klik</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div id="stage"></div>
+<script src="lib.js"></script>
+<script>window.OPT = { hits: [[6.39, .5, '#e0552b'], [7.8, .35, '#ff3b1f'], [11.55, .32, '#ffd9c7'], [12.97, .35, '#ffb190'], [13.0, .3, '#fff'], [16.5, .22, '#ff9a70'], [1.5, .12, '#fff'], [4.5, .2, '#d93025']] };</script>
+<script src="common.js"></script>
+<script>
+// ---------- 0 - 6.4: the real search result, then the two ads side by side ----------
+scene(0, 6.42, root => {
+  root.style.background = '#fff';
+  const mid = el('div', 'mid persp', root);
+  const cam = el('div', 'o', mid); cam.style.transformStyle = 'preserve-3d';
+  const K = TALL ? 1.75 : 1.2, CW = 176 * K, CH = 495 * K, GAP = 22, ROWY = TALL ? 150 : 110;
+  const head = el('div', 'o', cam);
+  const logo = shot(head, CROP.logo, TALL ? 1.9 : 1.5, 0, false), sbar = shot(head, CROP.search, TALL ? 1.5 : 1.2, 0, false);
+  const cards = [];
+  for (let i = 0; i < 8; i++) {
+    const hero = i === 3 || i === 4;
+    const c = hero ? shot(cam, i === 3 ? CROP.webleads : CROP.google, CW / 260, 14) : shot(cam, CROP.row(i), K, 14);
+    if (!hero) { const cover = el('div', '', c.in); cover.style.cssText = `position:absolute;left:4%;right:4%;top:${(451 / 495) * 100}%;height:${(40 / 495) * 100}%;background:#fff`; }   // other CSS names stay out
+    cards.push(c);
+  }
+  const NS = 'http://www.w3.org/2000/svg';
+  const mkRing = (col) => { const o = O(cam, ''); o.in.innerHTML = `<svg width="${CW * 1.1}" height="${CW * .42}" viewBox="-110 -42 220 84" style="overflow:visible"><ellipse rx="100" ry="34" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" pathLength="100" transform="rotate(-4)"/></svg>`; o.e = o.in.querySelector('ellipse'); return o; };
+  const ringG = mkRing('#d93025'), ringW = mkRing('#e0552b');
+  // bars + captions under the two ads
+  const mkBar = (col) => { const o = O(cam, ''); o.in.style.cssText = `height:34px;border-radius:17px;background:${col};transform:translate(0,-50%);transform-origin:0 50%`; return o; };
+  const barW = mkBar('#111'), barG = mkBar('#111'), extra = mkBar('#d93025');
+  extra.in.style.cssText += ';border-radius:0 17px 17px 0;background:repeating-linear-gradient(-45deg,#d93025 0 10px,#f0503f 10px 20px)';
+  const capW = O(cam, '', 'Har skiftet CSS'), capG = O(cam, '', 'Har Google som CSS'), plus = O(cam, '', 'op til +25%');
+  [capW, capG].forEach(c => c.in.style.cssText += `font-size:${TALL ? 30 : 24}px;font-weight:700;color:#111`);
+  plus.in.style.cssText += `font-size:${TALL ? 30 : 24}px;font-weight:700;color:#fff;background:#d93025;border-radius:999px;padding:8px 18px`;
+  const dot = O(mid, 'dot');
+  const flat = el('div', 'mid', root); flat.style.transformStyle = 'flat';
+  const glow = '0 0 30px #fff, 0 0 30px #fff, 0 0 60px #fff, 0 0 90px #fff';
+  const H1 = line(flat, 'Har du Google', TALL ? 132 : 110, '#111'), H2 = line(flat, 'som <span class="hot">CSS?</span>', TALL ? 132 : 110, '#111');
+  const T1 = line(flat, 'Så kan du betale', TALL ? 84 : 70, '#111');
+  const T2 = O(flat, 'h'); T2.in.style.cssText += `font-size:${TALL ? 132 : 108}px;color:#d93025`;
+  T2.in.innerHTML = 'op til <span class="col" style="width:.6em;text-align:right"><span class="strip"></span></span><span class="col" style="width:.6em"><span class="strip"></span></span>% mere';
+  const strips = [...T2.in.querySelectorAll('.strip')]; strips.forEach(s => { for (let i = 0; i < 14; i++) el('span', '', s, String(i % 10)); });
+  const T3 = line(flat, 'pr. klik', TALL ? 84 : 70, '#111'), T4 = line(flat, 'end konkurrenten, der har skiftet.', TALL ? 54 : 46, '#444');
+  [H1, H2, T1, T3, T4].forEach(l => l.o.in.style.textShadow = glow); T2.in.style.textShadow = glow;
+  const fine = O(flat, 'fine', 'Google oplyser ikke marginens størrelse; tallet bygger på branchens skøn på 20%. Hvor meget du betaler, afhænger af auktionen.');
+  fine.in.style.cssText += `color:#555;font-size:${TALL ? 29 : 22}px;width:${TALL ? 940 : 1300}px`;
+  const NH = TALL ? 132 : 108;
+  const X2 = TALL ? 168 : 260, Y2 = TALL ? 40 : 60, K2 = TALL ? .8 : .86;          // where the two heroes end up
+  return t => {
+    const split = E.io5(prog(t, 2.95, 3.75));                                        // 0 = search result, 1 = two ads
+    // camera over the row: pan in, push towards the "Fra Google" line, then settle for the comparison
+    const pan = E.out4(prog(t, 0, 1.5)), push = E.io3(prog(t, 1.5, 2.9)) * (1 - split);
+    const lx = (4 - 3.5) * (CW + GAP) - CW / 2 + 59 * K, ly = ROWY - CH / 2 + 471 * K;  // the "Fra Google" line of ad no. 5
+    const sc = 1 + push * .32 + E.io3(prog(t, 3.8, 6.2)) * .03;
+    const sway = Math.sin(t * 1.1) * 2.5, grow = E.in4(prog(t, 5.97, 6.37));
+    S(cam, { x: lerp(TALL ? 760 : 900, 0, pan) - lx * push * .9 * (TALL ? 1 : 0), y: -(ly - 120) * push * .32, ry: lerp(-26, 0, pan) + sway * (1 - push), rx: lerp(10, 2, pan), s: sc });
+    S(head, { y: (TALL ? -800 : -470) + lerp(-200, 0, E.out4(prog(t, 0, .5))) - E.in3(prog(t, 2.9, 3.3)) * 500, o: 1 - prog(t, 3.0, 3.3) });
+    S(logo, { x: TALL ? -400 : -820 }); S(sbar, { x: (TALL ? -400 : -820) + logo.w / 2 + 40 + sbar.w / 2 });
+    cards.forEach((c, i) => {
+      const a = .05 + i * .07, p = prog(t, a, a + .7), sp = SPR(p), hero = i === 3 || i === 4;
+      const x0 = (i - 3.5) * (CW + GAP), fall = E.in3(prog(t, 2.95 + Math.abs(i - 3.5) * .03, 3.55 + Math.abs(i - 3.5) * .03));
+      if (hero) S(c, { x: lerp(x0, i === 3 ? -X2 : X2, split), y: lerp(ROWY, Y2, split) + lerp(240, 0, sp) + Math.sin(t * 1.5 + i) * 5 * split, z: lerp(-500, 0, E.out4(p)) + (i === 3 ? 20 : 50), s: lerp(1, K2, split), rz: (i === 3 ? -2.5 : 2.5) * Math.sin(split * Math.PI), o: prog(t, a, a + .12) });
+      else S(c, { x: x0 + (i < 3.5 ? -1 : 1) * fall * 300, y: ROWY + lerp(240, 0, sp) + fall * 1700, z: lerp(-500, 0, E.out4(p)), rz: fall * (i % 2 ? 40 : -34), o: prog(t, a, a + .12) * (1 - prog(fall, .7, 1)), blur: push * 5 });
+    });
+    // circles around the two last lines
+    const hw = 260 * (CW / 260) * lerp(1, K2, split), hh = 729 * (CW / 260) * lerp(1, K2, split);
+    const gx = lerp((4 - 3.5) * (CW + GAP), X2, split) - hw / 2 + hw * (90 / 260), gy = lerp(ROWY, Y2, split) - hh / 2 + hh * (693 / 729);
+    const wx = lerp((3 - 3.5) * (CW + GAP), -X2, split) - hw / 2 + hw * (104 / 260);
+    ringG.e.style.strokeDasharray = `${E.io3(prog(t, 1.45, 1.95)) * 100} 100`; S(ringG, { x: gx, y: gy, z: 90, s: lerp(1, K2, split) * (1 + Math.max(0, Math.sin((t - 2) * 6)) * .05), o: t > 1.45 ? 1 : 0 });
+    ringW.e.style.strokeDasharray = `${E.io3(prog(t, 4.95, 5.4)) * 100} 100`; S(ringW, { x: wx - hw * .02, y: gy, z: 90, s: K2 * 1.12, o: t > 4.95 ? 1 : 0 });
+    // click-price bars
+    const BY = Y2 + hh / 2 + (TALL ? 108 : 84), BW = hw * .96, bp = E.out4(prog(t, 3.7, 4.2)), ex = E.spring(1.2, 5)(prog(t, 4.25, 4.9));
+    barW.in.style.width = BW + 'px'; barG.in.style.width = BW + 'px'; extra.in.style.width = BW * .25 + 'px';
+    S(barW, { x: -X2 - BW / 2, y: BY, sx: bp, sy: 1, o: bp > 0 ? 1 : 0 }); S(barG, { x: X2 - BW / 2 - (TALL ? 30 : 0), y: BY, sx: bp, sy: 1, o: bp > 0 ? 1 : 0 });
+    S(extra, { x: X2 + BW / 2 - (TALL ? 30 : 0) - 1, y: BY, sx: ex, sy: 1, o: ex > 0 ? 1 : 0 });
+    S(capW, { x: -X2, y: BY + (TALL ? 54 : 42), o: prog(t, 3.9, 4.2) }); S(capG, { x: X2 - (TALL ? 10 : 0), y: BY + (TALL ? 54 : 42), o: prog(t, 3.9, 4.2) });
+    S(plus, { z: 120, x: X2 + BW / 2 - (TALL ? 70 : 0), y: BY - (TALL ? 56 : 46), s: SPR(prog(t, 4.45, 5.0)), rz: lerp(-20, 6, SPR(prog(t, 4.45, 5.0))), o: prog(t, 4.45, 4.55) });
+    // copy
+    const hy = TALL ? -640 : -400;
+    words(H1, t, 0.85, .14, 2.85); words(H2, t, 1.4, .14, 2.9); S(H1.o, { y: hy }); S(H2.o, { y: hy + (TALL ? 132 : 108) });
+    const ty = TALL ? -735 : -440;
+    words(T1, t, 3.3, .09); S(T1.o, { y: ty });
+    const v = 25 * E.outBack(.8)(E.out3(prog(t, 3.8, 4.6))), tin = SPR(prog(t, 3.72, 4.3));
+    strips[0].style.transform = `translateY(${(-(Math.floor(v / 10) + Math.max(0, v % 10 - 9)) * NH).toFixed(1)}px)`; strips[1].style.transform = `translateY(${(-(v % 10 + (v >= 10 ? 10 : 0) * 0) * NH).toFixed(1)}px)`;
+    S(T2, { y: ty + (TALL ? 118 : 96), s: lerp(.6, 1, tin) * (1 + (t > 4.5 ? Math.exp(-(t - 4.5) * 8) * .08 : 0)), o: prog(t, 3.72, 3.85) });
+    words(T3, t, 4.35, .09); S(T3.o, { y: ty + (TALL ? 232 : 190) });
+    words(T4, t, 5.0, .05); S(T4.o, { y: ty + (TALL ? 318 : 262) });
+    S(fine, { y: TALL ? 650 : 496, o: prog(t, 3.8, 4.1) });
+    flat.style.opacity = (1 - prog(t, 6.0, 6.3)).toFixed(3);
+    // the extra 25% swallows the frame and becomes the ring
+    S(dot, { x: lerp(X2 + BW / 2, 0, grow), y: lerp(BY, 0, grow), s: grow * (BIG / 50 + 1), o: grow > 0 ? 1 : 0 });
+  };
+});
+use('ring', 3.55);
+use('gratis', -0.5);
+use('logo', -0.5, null, 20.6);
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Webleads Shopping, udkast 3: flere klik for samme budget</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+  .big { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; letter-spacing: -.05em; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .unit { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; letter-spacing: -.03em; white-space: nowrap; }
+  .budget { font-size: 34px; font-weight: 700; padding: 14px 30px; border-radius: 999px; background: #111; color: #fff; white-space: nowrap; }
+  .price { background: #fff; color: #111; border-radius: 34px; padding: 26px 44px; box-shadow: 0 30px 70px rgba(120,30,0,.35); text-align: center; white-space: nowrap; }
+  .price small { display: block; font-size: 28px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #777; margin-bottom: 6px; }
+  .price b { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 96px; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .disc { border-radius: 50%; width: 100px; height: 100px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="lib.js"></script>
+<script>window.OPT = { cta: 'Skift gratis', chips: ['Vi klarer skiftet', 'Intet abonnement', 'Intet gebyr pr. klik'], hits: [[.2, .3, '#fff'], [2.35, .35, '#fff'], [4.9, .25, '#fff'], [6.0, .3, '#fff'], [9.3, .35, '#ffd9c7'], [10.9, .3, '#fff'], [13.0, .3, '#fff'], [16.5, .22, '#ff9a70']] };</script>
+<script src="common.js"></script>
+<script>
+const fmt = n => Math.round(n).toLocaleString('da-DK');
+const kr = n => n.toFixed(2).replace('.', ',');
+// ---------- 0 - 13.1: the result first, then why ----------
+scene(0, 13.3, root => {
+  root.style.background = 'var(--accent)';
+  const glow = el('div', 'fill', root);
+  const mid = el('div', 'mid persp', root);
+  const cam = el('div', 'o', mid); cam.style.transformStyle = 'preserve-3d';
+  // layer A (orange): counter
+  const A = el('div', 'o', cam); A.style.transformStyle = 'preserve-3d';
+  const NS = TALL ? 330 : 250;
+  const num = O(A, 'big', '2.000'); num.in.style.cssText += `font-size:${NS}px;color:#fff;text-shadow:0 20px 60px rgba(90,20,0,.35)`;
+  const unit = O(A, 'unit', 'klik'); unit.in.style.cssText += `font-size:${TALL ? 120 : 90}px;color:#111`;
+  const budget = O(A, 'budget', 'Samme budget · 10.000 kr.');
+  const pA = O(A, 'price', '<small>Klikpris</small><b>5,00 kr.</b>'), pB = pA.in.querySelector('b');
+  const curs = Array.from({ length: 16 }, () => { const c = O(A, 'cursor', cursorSVG(1.5, '#fff', '#111')); const r = O(A, 'pulse'); r.in.style.cssText += 'width:120px;height:120px;border-color:#fff;border-width:5px'; return { c, r }; });
+  // layer B (cream): the real ad, macro on its last line
+  const disc = O(cam, 'disc'); disc.in.style.background = 'var(--bg)';
+  const B = el('div', 'o', cam); B.style.transformStyle = 'preserve-3d';
+  const K = TALL ? 1.55 : 1.0, CW = 260 * K, CH = 729 * K;
+  const card = shot(B, CROP.google, K, 18);
+  const lab = el('div', '', card.in); lab.style.cssText = `position:absolute;left:${6 * K}px;top:${668 * K}px;width:${212 * K}px;height:${54 * K}px;background:#fff;overflow:hidden`;
+  const mkL = (crop) => { const d = el('div', 'shot', lab); const [img, sx, sy, sw, sh] = crop, [src, iw, ih] = IMG[img]; d.style.cssText += `left:${8 * K}px;top:${4 * K}px;width:${sw * K}px;height:${sh * K}px;background-image:url(${src});background-size:${iw * K}px ${ih * K}px;background-position:${-sx * K}px ${-sy * K}px`; return d; };
+  const lG = mkL(CROP.lblGoogle), lW = mkL(CROP.lblWebleads);
+  const ring = O(B, ''); ring.in.innerHTML = `<svg width="${CW * 1.0}" height="${CW * .36}" viewBox="-110 -40 220 80" style="overflow:visible"><ellipse rx="100" ry="32" fill="none" stroke="#e0552b" stroke-width="6" stroke-linecap="round" pathLength="100" transform="rotate(-4)"/></svg>`; const re = ring.in.querySelector('ellipse');
+  const disc2 = O(cam, 'disc'); disc2.in.style.background = 'var(--accent)';
+  const pill = O(cam, ''); pill.in.style.cssText += 'background:#fff;border-radius:999px;padding:26px 54px;box-shadow:0 30px 80px rgba(90,20,0,.4)';
+  { const [img, sx, sy, sw, sh] = CROP.lblWebleads, [src, iw, ih] = IMG[img], k = TALL ? 3.4 : 2.6; const d = el('div', '', pill.in); d.style.cssText = `width:${sw * k}px;height:${sh * k}px;background-image:url(${src});background-size:${iw * k}px ${ih * k}px;background-position:${-sx * k}px ${-sy * k}px`; }
+  const band = el('div', 'fill', root); band.style.background = 'linear-gradient(180deg, var(--bg) 0, var(--bg) ' + (TALL ? 31 : 38) + '%, rgba(251,250,248,0) ' + (TALL ? 39 : 48) + '%)';
+  const txt = el('div', 'mid', root); txt.style.transformStyle = 'flat';
+  const HSz = TALL ? 116 : 92, HY = TALL ? -700 : -420, HL = TALL ? 122 : 96;
+  const L = (col, ...h) => h.map(x => line(txt, x, HSz, col));
+  const sets = [
+    [0.15, 2.2, L('#fff', 'Samme budget.'), [0]],
+    [2.35, 4.6, L('#fff', '<span style="color:#111">Flere klik.</span>'), [0]],
+    [4.8, 5.85, L('#fff', 'Hvordan?'), [0]],
+    [6.2, 8.0, L('#111', 'Se nederst', 'i din annonce.'), [0, .35]],
+    [8.15, 10.75, L('#111', 'Googles egen CSS', 'trækker en <span class="hot">margin</span>', 'fra dit bud.'), [0, .4, .85]],
+    [11.0, 12.8, L('#fff', 'Med Webleads Shopping', '<span style="color:#111">tæller hele buddet.</span>'), [0, .45]],
+  ];
+  const fine = O(txt, 'fine', 'Eksempel: klikpris 5,00 kr. uden og 4,00 kr. med Webleads Shopping, hvis margenen hos Googles egen CSS er ca. 20%. Google oplyser ikke marginens størrelse; 20% er branchens skøn. Hvor meget du får ud af det, afhænger af auktionen.');
+  fine.in.style.cssText += `color:rgba(255,255,255,.92);font-size:${TALL ? 30 : 22}px;width:${TALL ? 980 : 1500}px`;
+  const NY = TALL ? -120 : -40, C0 = 2.35, C1 = 3.9, T1 = 5.75, T2 = 10.75, FL = 9.3;
+  return t => {
+    glow.style.background = `radial-gradient(circle at 50% ${45 + Math.sin(t) * 6}%, rgba(255,190,150,.55) 0, transparent 55%)`;
+    S(cam, { rx: Math.sin(t * .7) * 2.5, ry: Math.cos(t * .55) * 4, s: 1 + Math.sin(t * .4) * .015 });
+    // A: counter
+    const aOut = E.in3(prog(t, T1, T1 + .35));
+    A.style.opacity = t < T1 + .4 ? 1 : 0;
+    const cnt = E.io3(prog(t, C0, C1)), n = lerp(2000, 2500, cnt), pin = E.spring(1.2, 5)(prog(t, 0, .7));
+    num.in.textContent = fmt(n);
+    const bump = (t > C1 ? Math.exp(-(t - C1) * 6) * .16 : 0) + (cnt > 0 && cnt < 1 ? Math.abs(Math.sin(t * 38)) * .02 : 0);
+    S(num, { y: NY - aOut * 300, s: lerp(.3, 1, pin) + bump + cnt * .06, rz: (1 - pin) * -8, z: 40, o: prog(t, 0, .15) });
+    S(unit, { y: NY + NS * .62 - aOut * 300, s: SPR(prog(t, .35, .85)), z: 40, o: prog(t, .35, .45) });
+    S(budget, { y: NY - NS * .68 - aOut * 300, s: SPR(prog(t, .55, 1.05)), rz: -3, z: 60, o: prog(t, .55, .65) });
+    const pp = E.spring(1.2, 5)(prog(t, 1.1, 1.8)), drop = E.io3(prog(t, C0, C1));
+    pB.textContent = kr(lerp(5, 4, drop)) + ' kr.'; pB.style.color = drop > .98 ? '#e0552b' : '#111';
+    S(pA, { y: NY + NS * .62 + (TALL ? 250 : 170) - aOut * 300, s: pp * (TALL ? 1 : .8) + (t > C1 ? Math.exp(-(t - C1) * 6) * .1 : 0), rz: lerp(8, 2, pp), z: 70, o: prog(t, 1.1, 1.2) });
+    curs.forEach(({ c, r }, i) => { const t0 = C0 + .05 + i * .1, a = rnd(i) * 6.28, R = (TALL ? 380 : 520) + rnd(i + 4) * 120, tx = Math.cos(a) * R * (TALL ? 1 : 1.3), ty = NY + (TALL ? 90 : 40) + Math.sin(a) * R * (TALL ? .85 : .5);
+      const p = E.out4(prog(t, t0, t0 + .35)), clk = t0 + .37, cp = t > clk ? Math.exp(-(t - clk) * 10) : 0;
+      S(c, { x: lerp(tx * 2.2, tx, p), y: lerp(ty * 2.2, ty, p) - aOut * 300, z: 90, s: SPR(prog(t, t0, t0 + .35)) * (1 - cp * .25), o: prog(t, t0, t0 + .1) * (1 - prog(t, clk + .9, clk + 1.2)) });
+      const rp = E.out4(prog(t, clk, clk + .6)); S(r, { x: tx, y: ty, z: 80, s: .2 + rp * 1.5, o: t < clk ? 0 : (1 - rp) * .9 }); });
+    S(fine, { y: TALL ? 760 : 470, o: prog(t, 1.3, 1.6) * (1 - prog(t, T1, T1 + .3)) });
+    // cream disc swallows the frame, the real ad drops in
+    const d1 = E.io5(prog(t, T1, T1 + .6)); S(disc, { y: NY, s: d1 * (BIG / 50 + 1), z: 5, o: d1 > 0 && t < T2 + .6 ? 1 : 0 });
+    const cin = E.spring(1.05, 5)(prog(t, T1 + .2, T1 + 1.0)), zoom = E.io5(prog(t, 6.9, 7.8)), bOut = E.in3(prog(t, T2 + .05, T2 + .45));
+    B.style.opacity = t > T1 + .15 && t < T2 + .5 ? 1 : 0;
+    const zs = lerp(.62, 1.5, zoom), cy = lerp(TALL ? 190 : 120, -CH * .42 * 1.5 + (TALL ? 250 : 120), zoom);
+    S(card, { x: lerp(0, -40, zoom), y: lerp(1500, cy, cin) + Math.sin(t * 1.4) * 6, rz: lerp(14, 0, cin) + Math.sin(t * .9) * .6, s: zs * (1 - bOut * .5), z: 20, o: 1 - bOut });
+    const lx = -40 - CW * 1.5 / 2 + CW * 1.5 * (100 / 260), ly = cy + (693 - 364.5) * K * 1.5;
+    const flip = E.spring(1.1, 5)(prog(t, FL, FL + .6)), ang = flip * Math.PI;
+    lab.style.transform = `scaleY(${Math.abs(Math.cos(ang)).toFixed(3)})`; lG.style.visibility = flip < .5 ? 'visible' : 'hidden'; lW.style.visibility = flip < .5 ? 'hidden' : 'visible';
+    re.style.strokeDasharray = `${E.io3(prog(t, 7.7, 8.2)) * 100} 100`;
+    S(ring, { x: lx + (flip > .5 ? CW * 1.5 * .05 : 0), y: ly + Math.sin(t * 1.4) * 6, z: 60, s: 1.5 * (1 + (t > FL + .3 ? Math.exp(-(t - FL - .3) * 6) * .2 : 0)) + (flip > .5 ? .2 : 0), o: t > 7.7 ? 1 - bOut : 0 });
+    // orange disc grows out of the label
+    const d2 = E.io5(prog(t, T2, T2 + .55)); S(disc2, { x: lerp(lx, 0, d2), y: lerp(ly, 0, d2), s: d2 * (BIG / 50 + 1), z: 100, o: d2 > 0 ? 1 : 0 });
+    band.style.opacity = (prog(t, 6.9, 7.4) * (1 - prog(t, T2, T2 + .3))).toFixed(3);
+    const pi = E.spring(1.2, 4.5)(prog(t, 11.3, 12.0));
+    S(pill, { y: (TALL ? 230 : 170) + Math.sin(t * 1.5) * 8, z: 130, s: pi, rz: lerp(-12, -3, pi), o: t > 11.3 ? 1 : 0 });
+    sets.forEach(([a, b, lines, offs]) => lines.forEach((ln, i) => { words(ln, t, a + offs[i], .09, b + i * .03); S(ln.o, { y: (a > 10.9 ? (TALL ? -120 : -60) : HY) + i * HL + (lines.length === 1 ? HL * .5 : 0) }); }));
+  };
+});
+use('gratis', -0.5);
+use('logo', -0.5, null, 20.6);
+</script>
+</body>
+</html>

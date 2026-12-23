@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Webleads Shopping, udkast 2: samme bud, hvorfor vinder konkurrenten?</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+  .bar { border-radius: 16px; }
+  .badge { font-size: 30px; font-weight: 700; padding: 9px 20px; border-radius: 999px; letter-spacing: -.01em; }
+  .vs { width: 120px; height: 120px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 50px; letter-spacing: -.04em; box-shadow: 0 0 60px rgba(224,85,43,.7); }
+  .aline { height: 8px; border-radius: 4px; background: #f2ede4; box-shadow: 0 0 34px rgba(242,237,228,.7); }
+  .grid { position: absolute; inset: -20%; background-image: linear-gradient(rgba(242,237,228,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(242,237,228,.05) 1px, transparent 1px); background-size: 90px 90px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="lib.js"></script>
+<script>window.OPT = { hits: [[.28, .3, '#fff'], [5.2, .4, '#ff3b1f'], [8.2, .3, '#ffd9c7'], [10.8, .4, '#ffd9c7'], [11.9, .25, '#ffd9c7'], [13.0, .3, '#fff'], [16.5, .22, '#ff9a70']] };</script>
+<script src="common.js"></script>
+<script>
+// ---------- 0 - 13.1: the duel ----------
+scene(0, 13.3, root => {
+  root.style.background = 'var(--dark)';
+  const grid = el('div', 'grid', root), glow = el('div', 'fill', root);
+  const mid = el('div', 'mid persp', root);
+  const shake = el('div', 'o', mid); shake.style.transformStyle = 'preserve-3d';
+  const K = TALL ? .72 : .6, CWd = 260 * K, CHd = 729 * K;
+  const CX = TALL ? 215 : 330, CY = TALL ? 330 : 215;               // card centres (left = competitor, right = you)
+  const BW = TALL ? 84 : 70, BH = TALL ? 250 : 170, BASE = CY - CHd / 2 - 26, LINE = BASE - BH - (TALL ? 105 : 70);
+  const ORANGE = 'linear-gradient(180deg,#ff8a5c,#e0552b)', BLUE = 'linear-gradient(180deg,#8ab4ff,#4285f4)';
+  const mkBar = (bg) => { const o = O(shake, 'bar'); o.in.style.cssText += `width:${BW}px;background:${bg};transform:translate(-50%,-100%);`; return o; };
+  const aline = O(shake, 'aline'); aline.in.style.width = (TALL ? 900 : 1300) + 'px';
+  const alabel = O(shake, 'cap', 'Auktionen'); alabel.in.style.cssText += 'color:#f2ede4;font-size:' + (TALL ? 30 : 24) + 'px';
+  const barL = mkBar(ORANGE), barR = mkBar(BLUE), barR2 = mkBar(ORANGE), chunk = mkBar(BLUE), heal = mkBar('linear-gradient(180deg,#ffd2bd,#ff8a5c)');
+  const shards = Array.from({ length: 18 }, (_, i) => { const s = O(shake, 'shard'); s.in.style.background = i % 3 ? '#ff5a36' : '#f2ede4'; return s; });
+  const cL = shot(shake, CROP.webleads, K, 12), cR = shot(shake, CROP.google, K, 12);
+  // the last line of your ad flips from "Fra Google" to "Fra Webleads"
+  const lab = el('div', '', cR.in); lab.style.cssText = `position:absolute;left:${6 * K}px;top:${668 * K}px;width:${212 * K}px;height:${54 * K}px;background:#fff;overflow:hidden`;
+  const mkL = (crop) => { const d = el('div', 'shot', lab); const [img, sx, sy, sw, sh] = crop, [src, iw, ih] = IMG[img]; d.style.cssText += `left:${8 * K}px;top:${4 * K}px;width:${sw * K}px;height:${sh * K}px;background-image:url(${src});background-size:${iw * K}px ${ih * K}px;background-position:${-sx * K}px ${-sy * K}px`; return d; };
+  const lG = mkL(CROP.lblGoogle), lW = mkL(CROP.lblWebleads);
+  const mkRing = (col) => { const o = O(shake, ''); o.in.innerHTML = `<svg width="${CWd * 1.05}" height="${CWd * .4}" viewBox="-110 -42 220 84" style="overflow:visible"><ellipse rx="100" ry="34" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" pathLength="100" transform="rotate(-4)"/></svg>`; o.e = o.in.querySelector('ellipse'); return o; };
+  const rG = mkRing('#ff3b1f'), rW = mkRing('#ff7a4a'), rG2 = mkRing('#ff7a4a');
+  const bL = O(shake, 'badge', 'Konkurrenten'), bR = O(shake, 'badge', 'Dig');
+  bL.in.style.cssText += 'background:var(--accent);color:#fff'; bR.in.style.cssText += 'background:#f2ede4;color:#111';
+  const vs = O(shake, 'vs', 'VS');
+  const curs = Array.from({ length: 7 }, (_, i) => { const c = O(shake, 'cursor', cursorSVG(1.7, '#fff', '#111')); const r = O(shake, 'pulse'); r.in.style.cssText += 'width:130px;height:130px;border-color:#fff;border-width:5px'; return { c, r }; });
+  const txt = el('div', 'mid', root); txt.style.transformStyle = 'flat';
+  const ink = '#f2ede4', HSz = TALL ? 112 : 92, HY = TALL ? -690 : -430, HL = TALL ? 118 : 96;
+  const L = (a, b, c) => [a, b, c].filter(Boolean).map(h => line(txt, h, HSz, ink));
+  const sets = [
+    [0.3, 2.3, L('Samme auktion.', '<span class="hot">Samme bud.</span>'), [0, .7]],
+    [2.45, 4.3, L('Hvorfor vinder', 'konkurrenten', 'klikket?'), [0, .3, .7]],
+    [4.45, 6.5, L('Googles egen CSS', 'trækker en <span style="color:#ff5a36">margin</span>', 'fra dit bud.'), [0, .45, .95]],
+    [6.65, 9.45, L('Hans bud', '<span class="hot">tæller helt.</span>'), [0, .45]],
+    [9.6, 12.75, L('Skift til', '<span class="hot">Webleads Shopping.</span>', 'Så tæller hele dit bud.'), [0, .3, 1.2]],
+  ];
+  const HIT = 5.2, RACE = 7.6, SW = 9.9, HEAL0 = 10.15, HEAL1 = 10.8, RACE2 = 11.4;
+  const lblY = CY - CHd / 2 + 693 * K;
+  return t => {
+    grid.style.transform = `perspective(900px) rotateX(58deg) translateY(${(t * 40) % 90}px)`; grid.style.opacity = .9;
+    const win = prog(t, 8.2, 8.5) * (1 - prog(t, 9.6, 10)), sw = prog(t, HEAL1, HEAL1 + .2);
+    glow.style.background = `radial-gradient(circle at ${TALL ? 30 : 33}% ${TALL ? 66 : 68}%, rgba(255,96,48,${(.2 + win * .2).toFixed(3)}) 0, transparent 42%), radial-gradient(circle at ${TALL ? 70 : 67}% ${TALL ? 66 : 68}%, rgba(${sw ? '255,96,48' : '66,133,244'},${(.16 + sw * .2).toFixed(3)}) 0, transparent 42%)`;
+    const sh = (t > .28 ? Math.exp(-(t - .28) * 8) * 22 : 0) + (t > HIT ? Math.exp(-(t - HIT) * 7) * 28 : 0) + (t > 8.2 ? Math.exp(-(t - 8.2) * 8) * 14 : 0) + (t > HEAL1 ? Math.exp(-(t - HEAL1) * 8) * 16 : 0);
+    const out = E.in4(prog(t, 12.85, 13.25));
+    S(shake, { x: noise(t * 42, 1) * sh, y: noise(t * 42, 2) * sh + out * 200, rx: Math.sin(t * .8) * 3 + 3, ry: Math.cos(t * .6) * 5, s: 1 + prog(t, 0, 13) * .05 - out * .15 });
+    shake.style.opacity = (1 - out).toFixed(3);
+    // the two ads slam in and face each other
+    const inL = E.spring(1.1, 5)(prog(t, 0, .8)), inR = E.spring(1.1, 5)(prog(t, .06, .86));
+    const upL = (t > 8.2 ? E.spring(1.2, 5)(prog(t, 8.2, 8.9)) : 0) * (1 - E.io3(prog(t, 9.5, 10.0))), upR = t > HEAL1 ? E.spring(1.2, 5)(prog(t, HEAL1, HEAL1 + .7)) : 0;
+    const lose = prog(t, 8.2, 8.6) * (1 - prog(t, 9.6, 10.0));
+    S(cL, { x: lerp(-900, -CX, inL), y: CY - upL * 26 + Math.sin(t * 1.6) * 5, ry: lerp(60, 0, inL), s: 1 + upL * .08, z: 20 });
+    S(cR, { x: lerp(900, CX, inR), y: CY - upR * 26 + lose * 16 + Math.cos(t * 1.6) * 5, ry: lerp(-60, 0, inR), s: 1 + upR * .08 - lose * .04, z: 34, o: 1 - lose * .35 });
+    S(bL, { x: -CX, y: CY + CHd / 2 + 44, s: SPR(prog(t, .7, 1.2)), o: prog(t, .7, .8) }); S(bR, { x: CX, y: CY + CHd / 2 + 44, s: SPR(prog(t, .8, 1.3)), o: prog(t, .8, .9) });
+    S(vs, { y: CY - 40, s: E.spring(1.4, 4.5)(prog(t, .3, .9)) * (1 - E.in3(prog(t, 2.2, 2.5))), rz: lerp(-40, -8, SPR(prog(t, .3, .9))), z: 60, o: t > .3 && t < 2.5 ? 1 : 0 });
+    // bids: two equal bars, the margin torn off yours, the race to the auction
+    const grow = E.spring(1.1, 5.5)(prog(t, 1.0, 1.7));
+    const race = E.out4(prog(t, RACE, RACE + .5)) * (1 - E.io3(prog(t, 9.4, 9.9))), race2 = E.spring(1.1, 6)(prog(t, RACE2, RACE2 + .6));
+    const lift = (TALL ? 135 : 95), cut = t >= HIT, healP = E.io3(prog(t, HEAL0, HEAL1)), healed = t >= HEAL1;
+    const hL = BH * grow, hR = BH * grow * (cut && !healed ? .8 : 1);
+    const pulseL = 1 + (t > 8.2 ? Math.exp(-(t - 8.2) * 5) * .5 : 0);
+    barL.in.style.height = hL + 'px'; barL.in.style.boxShadow = `0 0 ${40 * pulseL}px rgba(255,110,60,${.55 * pulseL})`;
+    S(barL, { x: -CX, y: BASE - (race + race2) * lift, o: grow > 0 ? 1 : 0 });
+    barR.in.style.height = hR + 'px'; barR.in.style.boxShadow = '0 0 34px rgba(66,133,244,.5)'; barR.in.style.opacity = cut && !healed ? .75 : 1;
+    S(barR, { x: CX, y: BASE - race * lift * .62, o: grow > 0 && !healed ? 1 : 0 });
+    barR2.in.style.height = BH + 'px'; barR2.in.style.boxShadow = `0 0 ${40 + sw * 30}px rgba(255,110,60,.6)`;
+    S(barR2, { x: CX, y: BASE - race2 * lift, o: healed ? 1 : 0 });
+    heal.in.style.height = BH * .2 * healP + 'px'; S(heal, { x: CX, y: BASE - BH * .8, o: t > HEAL0 && !healed ? 1 : 0 });
+    const q = Math.max(0, t - HIT);
+    chunk.in.style.height = BH * .2 * grow + 'px'; chunk.in.style.background = cut ? 'linear-gradient(180deg,#ff5a36,#d93025)' : BLUE; chunk.in.style.boxShadow = cut ? '0 0 30px rgba(255,60,30,.7)' : '0 0 34px rgba(66,133,244,.5)';
+    S(chunk, { x: CX + q * 260 + (1 - Math.exp(-q * 8)) * 50, y: BASE - BH * .8 * grow - (1 - Math.exp(-q * 6)) * 70 + q * q * 900, rz: q * 160, o: (grow > 0 ? 1 : 0) * (1 - prog(q, .55, 1.0)) });
+    shards.forEach((s, i) => { const a = -1.2 + rnd(i) * 1.6, v = 250 + rnd(i + 5) * 600, d = 1 - Math.exp(-q * 3.2);
+      S(s, { x: CX + (rnd(i + 2) - .5) * BW + Math.cos(a) * v * d, y: BASE - BH * .85 + Math.sin(a) * v * d + q * q * 700, rz: q * (300 + rnd(i) * 900), s: (.5 + rnd(i + 8) * 1.2) * (1 - prog(q, .5, 1.1)), o: t < HIT ? 0 : 1 }); });
+    const lp = SPR(prog(t, 7.2, 7.7)) * (1 - prog(t, 12.6, 12.9));
+    S(aline, { y: LINE, sx: lp, sy: 1 + (t > RACE + .3 ? Math.exp(-(t - RACE - .3) * 9) * 2 : 0) + (t > RACE2 + .3 ? Math.exp(-(t - RACE2 - .3) * 9) * 2 : 0), o: lp > 0 ? .95 : 0 });
+    S(alabel, { y: LINE - (TALL ? 44 : 34), o: prog(t, 7.3, 7.6) * (1 - prog(t, 12.6, 12.9)) * .85 });
+    // marker rings on the last lines
+    rG.e.style.strokeDasharray = `${E.io3(prog(t, 4.5, 4.95)) * 100} 100`; S(rG, { x: CX - CWd / 2 + CWd * (90 / 260), y: lblY, z: 60, o: t > 4.5 && t < SW + .2 ? 1 - prog(t, SW, SW + .2) : 0 });
+    rW.e.style.strokeDasharray = `${E.io3(prog(t, 6.7, 7.15)) * 100} 100`; S(rW, { x: -CX - CWd / 2 + CWd * (104 / 260), y: lblY - upL * 26, z: 60, s: 1.12, o: t > 6.7 ? 1 : 0 });
+    rG2.e.style.strokeDasharray = `${E.io3(prog(t, SW + .45, SW + .9)) * 100} 100`; S(rG2, { x: CX - CWd / 2 + CWd * (104 / 260), y: lblY - upR * 26, z: 60, s: 1.12, o: t > SW + .45 ? 1 : 0 });
+    // the label flip
+    const fp = E.spring(1.1, 5)(prog(t, SW, SW + .6)), ang = fp * Math.PI;
+    lab.style.transform = `scaleY(${Math.abs(Math.cos(ang)).toFixed(3)})`; lG.style.visibility = fp < .5 ? 'visible' : 'hidden'; lW.style.visibility = fp < .5 ? 'hidden' : 'visible';
+    // clicks: first on the competitor, later on you too
+    curs.forEach(({ c, r }, i) => { const left = i < 3, t0 = left ? 8.25 + i * .3 : (i < 6 ? HEAL1 + .1 + (i - 3) * .25 : 12.0), tx = (left ? -CX : CX) + (rnd(i) - .5) * 120, ty = CY - 120 + (rnd(i + 3) - .5) * 200 - 26;
+      const p = E.out4(prog(t, t0, t0 + .4)), clk = t0 + .42, cp = t > clk ? Math.exp(-(t - clk) * 10) : 0, gone = prog(t, clk + .7, clk + .95) + (left ? prog(t, 9.5, 9.7) : 0);
+      S(c, { x: tx + lerp((left ? -1 : 1) * 500, 0, p), y: ty + lerp(500, 0, p), z: 90, s: SPR(prog(t, t0, t0 + .4)) * (1 - cp * .25), rz: lerp(left ? -60 : 60, 0, p), o: prog(t, t0, t0 + .1) * (1 - clamp(gone)) });
+      const rp = E.out4(prog(t, clk, clk + .6)); S(r, { x: tx, y: ty, z: 80, s: .2 + rp * 1.5, o: t < clk ? 0 : (1 - rp) * .9 }); });
+    // glitch on the problem beat
+    const gx = t > HIT && t < HIT + .4 ? (rnd(Math.floor(t * 30) + 9) - .5) * 44 : 0;
+    txt.style.transform = `translateX(${gx}px)`; txt.style.textShadow = gx ? `${-gx * .5}px 0 #ff2a12, ${gx * .5}px 0 #20d0ff` : 'none';
+    sets.forEach(([a, b, lines, offs]) => lines.forEach((ln, i) => { words(ln, t, a + offs[i], .09, b + i * .03); S(ln.o, { y: HY + i * HL - (lines.length === 2 ? -HL * .4 : 0) }); }));
+  };
+});
+use('gratis', -0.5);
+use('logo', -0.5, null, 20.6);
+</script>
+</body>
+</html>
