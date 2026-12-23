@@ -95,7 +95,8 @@ nudge();
 // The floating card at the bottom: the same question as the tabs. Until a choice is made it asks on every screen;
 // on a computer it then stays, like the tabs in the menu, showing the choice and letting the visitor change it
 // (Mikkel, 7 Nov 2026). On phones it goes when the choice is made. It comes after the first scroll or a few
-// seconds, waits while the cookie question is open, steps aside at the contact form, and ✕ hides it for the visit.
+// seconds, waits while the cookie question is open, steps aside at the contact form (on narrow screens at the footer
+// too), and ✕ hides it for the visit.
 const FLOAT = 'wl-seg-float';
 const desk = matchMedia('(min-width: 900px) and (hover: hover)');
 let card = null;
@@ -127,11 +128,11 @@ function floatCard() {
     card.querySelector('.segfloat__x').addEventListener('click', () => { try { sessionStorage.setItem(FLOAT, '-1'); } catch (x) { /* fine */ } hideCard('lukket'); });
     document.body.append(card);
     if (!root.dataset.seg) track('segment_nudge', { action: 'vist', nudge_type: 'bund' });
-    // Out of the way while the contact form is on screen
-    const form = document.querySelector('#kontakt');
-    if (form && 'IntersectionObserver' in window) {
-      const c = card;
-      new IntersectionObserver(es => es.forEach(e => c.classList.toggle('is-tucked', e.isIntersecting)), { threshold: 0.15 }).observe(form);
+    // Out of the way while the contact form is on screen, and on narrow screens (main.css) at the company line in the footer too
+    const c = card;
+    for (const [sel, cls] of [['#kontakt', 'is-tucked'], ['.footer', 'is-bund']]) {
+      const el = document.querySelector(sel);
+      if (el && 'IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => c.classList.toggle(cls, e.isIntersecting)), { threshold: 0.15 }).observe(el);
     }
   };
   const onScroll = () => { if (scrollY > 200) show(); };

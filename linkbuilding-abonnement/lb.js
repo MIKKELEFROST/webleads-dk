@@ -11,7 +11,7 @@ const send = (name, data = {}) => { (window.wlTrack = window.wlTrack || []).push
   const c = document.querySelector('.hero__net');
   if (!c) return;
   const x = c.getContext('2d');
-  let w, h, dpr, nodes = [], pulses = [], center;
+  let w, h, dpr, nodes = [], pulses = [], center, head;
   const size = () => {
     dpr = Math.min(devicePixelRatio || 1, 2);
     w = c.clientWidth; h = c.clientHeight;
@@ -25,6 +25,10 @@ const send = (name, data = {}) => { (window.wlTrack = window.wlTrack || []).push
       return { a, r, s: (Math.random() * .5 + .2) * (Math.random() < .5 ? -1 : 1) * 0.0006, sz: 3 + Math.random() * 4, on: Math.random() < .5 };
     });
   };
+  // The words in the headline: what drifts in behind them fades out, so nothing shows between the letters
+  const words = document.createRange(); words.selectNodeContents(document.querySelector('.hero h1'));
+  const place = () => { const a = c.getBoundingClientRect(), b = words.getBoundingClientRect(); head = { l: b.left - a.left, r: b.right - a.left, t: b.top - a.top, b: b.bottom - a.top }; };
+  const clear = p => { const d = Math.hypot(Math.max(head.l - p.x, 0, p.x - head.r), Math.max(head.t - p.y, 0, p.y - head.b)); return Math.min(1, Math.max(0, (d - 14) / 36)); };
   const pos = n => ({ x: center.x + Math.cos(n.a) * n.r, y: center.y + Math.sin(n.a) * n.r * 0.7 });
   let last = 0, t0 = performance.now();
   const draw = t => {
@@ -32,16 +36,17 @@ const send = (name, data = {}) => { (window.wlTrack = window.wlTrack || []).push
     x.clearRect(0, 0, w, h);
     nodes.forEach(n => {
       if (!reduce) n.a += n.s * dt;
-      const p = pos(n);
+      const p = pos(n), see = clear(p);
+      if (!see) return;
       if (n.on) {
         const g = x.createLinearGradient(p.x, p.y, center.x, center.y);
         g.addColorStop(0, 'rgba(224,85,43,0.05)'); g.addColorStop(1, 'rgba(224,85,43,0.35)');
-        x.strokeStyle = g; x.lineWidth = 1.2;
+        x.globalAlpha = see; x.strokeStyle = g; x.lineWidth = 1.2;
         x.beginPath(); x.moveTo(p.x, p.y);
         x.quadraticCurveTo((p.x + center.x) / 2, Math.min(p.y, center.y) - 40, center.x, center.y); x.stroke();
       }
       x.fillStyle = n.on ? '#e0552b' : '#d9d5ce';
-      x.globalAlpha = n.on ? .8 : .7;
+      x.globalAlpha = (n.on ? .8 : .7) * see;
       x.beginPath(); x.roundRect(p.x - n.sz * 1.6, p.y - n.sz, n.sz * 3.2, n.sz * 2, 2); x.fill();
       x.globalAlpha = 1;
     });
@@ -59,7 +64,7 @@ const send = (name, data = {}) => { (window.wlTrack = window.wlTrack || []).push
       const cx = (p.x + center.x) / 2, cy = Math.min(p.y, center.y) - 40;
       const bx = (1 - k) ** 2 * p.x + 2 * (1 - k) * k * cx + k * k * center.x;
       const by = (1 - k) ** 2 * p.y + 2 * (1 - k) * k * cy + k * k * center.y;
-      x.fillStyle = '#e0552b'; x.beginPath(); x.arc(bx, by, 3.5, 0, 7); x.fill();
+      x.globalAlpha = clear({ x: bx, y: by }); x.fillStyle = '#e0552b'; x.beginPath(); x.arc(bx, by, 3.5, 0, 7); x.fill(); x.globalAlpha = 1;
       if (pl.k >= 1) { pl.n.on = true; center.pulse = 1; }
       return pl.k < 1;
     });
@@ -76,8 +81,9 @@ const send = (name, data = {}) => { (window.wlTrack = window.wlTrack || []).push
     x.beginPath(); x.roundRect(center.x - 24, center.y + 7, 36, 4, 2); x.fill();
     if (!reduce) requestAnimationFrame(draw);
   };
-  size();
-  addEventListener('resize', () => { size(); if (reduce) draw(performance.now()); });
+  size(); place();
+  addEventListener('resize', () => { size(); place(); if (reduce) draw(performance.now()); });
+  if (document.fonts) document.fonts.ready.then(() => { place(); if (reduce) draw(performance.now()); });
   requestAnimationFrame(draw);
 })();
 
