@@ -65,6 +65,7 @@ node scripts/dev/server.mjs 8790           # local server (static + /api), http:
 node scripts/dev/check-pages.mjs --click   # every page × desktop/phone/reduced motion, showcase buttons
 node scripts/dev/check-prices.mjs          # price rules in the contact form and the webshop calculator
 node scripts/dev/check-boks.mjs            # the cookie box on seven screens and in five languages
+node scripts/dev/check-net.mjs             # a script that cannot be fetched never leaves a page hidden
 node scripts/dev/check-tracking.mjs        # what Google and Meta get after a yes, a no and no answer (needs webleads-css-shopping, built)
 ```
 

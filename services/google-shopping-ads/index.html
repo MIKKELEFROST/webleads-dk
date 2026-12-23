@@ -178,13 +178,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/main.css?v=20261223a">
+<link rel="stylesheet" href="/assets/css/main.css?v=20261223b">
 <link rel="stylesheet" href="/assets/css/bestil.css?v=3">
-<link rel="stylesheet" href="/assets/css/sections.css?v=20261223a">
-<link rel="stylesheet" href="/assets/css/show/google-shopping-ads.css?v=20261223a">
+<link rel="stylesheet" href="/assets/css/sections.css?v=20261223b">
+<link rel="stylesheet" href="/assets/css/show/google-shopping-ads.css?v=20261223b">
 <script>
   // Turn on the motion layer before first paint so revealed content never flashes.
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+</script>
+<script>
+  // A script that cannot be fetched must never leave the page hidden (scripts/services/lib.mjs, NET)
+  window.wlFejl = function (igen) {
+    var n = performance.navigation;
+    if (igen && n && n.type !== 1 && performance.now() < 5000 && !/bot|google|crawl|spider/i.test(navigator.userAgent)) return setTimeout(function () { location.reload(); }, 1000);
+    document.documentElement.classList.remove('motion');
+  };
+  setTimeout(function () { if (!window.wlKlar) wlFejl(); }, 6000);
 </script>
 <script>
   // What the visitor sells (assets/js/segment.js): only the visitor's own choice in the tabs
@@ -194,9 +203,9 @@
     if (s && s.src === 'faner' && (s.seg === 'ydelser' || s.seg === 'webshop')) document.documentElement.setAttribute('data-seg', s.seg);
   })();
 </script>
-<script type="module" src="/assets/js/main.js?v=20261223a"></script>
-<script type="module" src="/assets/js/sections.js?v=20261223a"></script>
-<script type="module" src="/assets/js/show/google-shopping-ads.js?v=20261223a"></script>
+<script type="module" src="/assets/js/main.js?v=20261223b" onerror="wlFejl(1)"></script>
+<script type="module" src="/assets/js/sections.js?v=20261223b" onerror="wlFejl(1)"></script>
+<script type="module" src="/assets/js/show/google-shopping-ads.js?v=20261223b" onerror="wlFejl(1)"></script>
 </head>
 <body>
 <div class="page">
