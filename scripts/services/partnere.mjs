@@ -26,7 +26,7 @@
 // Holms Maler is in Hvidovre, as Mikkel confirmed, although the CVR address on its site is in Brøndby).
 // Holms Maler and Carelax use a white logo on their sites, so the files here are their dark versions: Carelax's
 // own dark logo and Holms' wordmark in dark ink. Uniq's logo is a JPG on white; the white around it is made
-// transparent. mikkelbranth.dk could not be reached, so it has no logo, fag or by yet.
+// transparent. Mikkel Branth's address is .com (Mikkel, 22 Dec 2026); the site has no logo, so the name is written.
 export const partnere = [
   { navn: 'Nuttet Baby', fag: 'Babytøj og legetøj', by: 'Hvidovre', url: 'https://nuttetbaby.dk', logo: '/assets/partnere/nuttetbaby.png' },
   { navn: 'By Minella', fag: 'Hoftesæder', by: 'Køge', url: 'https://byminella.dk', logo: '/assets/partnere/byminella.png' },
@@ -36,7 +36,7 @@ export const partnere = [
   { navn: 'GladTeknik', fag: 'IT-support', by: 'Hvidovre', url: 'https://gladteknik.dk', logo: '/assets/partnere/gladteknik.png' },
   { navn: 'Uniq VVS-Teknik', fag: 'VVS', by: 'Stenløse', url: 'https://uniqvvs.dk', logo: '/assets/partnere/uniqvvs.png' },
   { navn: 'Holms Maler Entreprise', fag: 'Maler', by: 'Hvidovre', url: 'https://holmsmaler.dk', logo: '/assets/partnere/holmsmaler.png' },
-  { navn: 'mikkelbranth.dk', url: 'https://mikkelbranth.dk' },
+  { navn: 'Mikkel Branth', fag: 'Malerier', by: 'Gentofte', url: 'https://mikkelbranth.com' },
   { navn: 'Raadvad Kro', fag: 'Kro og restaurant', by: 'Kongens Lyngby', url: 'https://raadvadkro.dk', logo: '/assets/partnere/raadvadkro.png' },
   { navn: 'Fastelavnskostumer.dk', fag: 'Kostumer', by: 'Hvidovre', url: 'https://fastelavnskostumer.dk', logo: '/assets/partnere/fastelavnskostumer.png' },
   { navn: 'Halloweenkostumer.dk', fag: 'Kostumer', by: 'Hvidovre', url: 'https://halloweenkostumer.dk', logo: '/assets/partnere/halloweenkostumer.png' },

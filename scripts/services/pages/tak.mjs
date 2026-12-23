@@ -40,7 +40,7 @@ export default function ({ lib, data, showcase }) {
     p: {
       pageType: 'tak', slug: '', robots: 'noindex, nofollow',
       title, description, url: u, og: '/assets/og/forside.png', ogAlt: 'Webleads: tak for din besked.',
-      tag: 'Tak for din besked', subject: 'Min besked til Webleads',
+      subject: 'Min besked til Webleads',
       msg: 'Hej, jeg har lige skrevet til jer via webleads.dk.',
       nav: [['Services', '/#services'], ['Resultater', '/resultater']],
       css: [...band.css, ...own.css], js: [...band.js, ...own.js],

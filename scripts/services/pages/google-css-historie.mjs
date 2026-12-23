@@ -271,7 +271,7 @@ export default function ({ lib, data, showcase }) {
     p: {
       pageType: 'artikel', slug: '', title, description, url: u,
       og: '/assets/og/google-css.png', ogAlt: 'Webleads: historien om Google CSS, fra Froogle til EU-dom.',
-      tag: 'Historien om Google CSS', subject: 'Google CSS',
+      subject: 'Google CSS',
       msg: 'Hej, jeg har læst om Google CSS på webleads.dk og vil gerne høre, om det kan betale sig for min webshop.',
       nav: [['Services', '/#services'], ['Google CSS', '/services/google-css'], ['Tidslinje', '#tidslinje'], ['Spørgsmål', '#faq']],
       css: own.css, js: own.js, ld

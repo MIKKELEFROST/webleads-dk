@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { SITE, services, pages, front, segments, groups, short } from './data.mjs';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const V = { css: '20261208a', js: '20261208b' };
+export const V = { css: '20261222b', js: '20261222b' };
 export const GENERATED = '<!-- Genereret af scripts/services/build.mjs (indhold i scripts/services/). Ret der, ikke her. -->';
 
 /* What the visitor sells: the tabs above the menu (data.mjs → segments, assets/js/segment.js) */
@@ -113,7 +113,7 @@ export const WM = `<section class="wm" data-wm aria-hidden="true" data-sec="bund
     </section>`;
 
 export const FOOTER = `<footer class="footer">
-    <span>© 2026 Webleads</span><a href="https://www.instagram.com/webleads.dk/" target="_blank" rel="noopener" data-event="Footer: Instagram">Instagram</a><a href="/privatliv">Privatlivspolitik</a><a href="/privatliv#meta" data-consent-open>Cookies</a><span>CVR 45737632</span>
+    <span>© 2026 Webleads</span><a href="https://www.instagram.com/webleads.dk/" target="_blank" rel="noopener" data-event="Footer: Instagram">Instagram</a><a href="/privatliv">Privatlivspolitik</a><a href="/privatliv#cookies" data-consent-open>Cookies</a><span>Frost Digital ApS, Rødovre · CVR 45737632</span>
   </footer>`;
 
 export const MODAL = `<div class="modal" data-modal-root hidden role="dialog" aria-modal="true" aria-labelledby="m-title">
@@ -184,10 +184,11 @@ ${ld(p.ld)}
 <link rel="stylesheet" href="/assets/css/bestil.css?v=3">${(p.css || []).map(h => `
 <link rel="stylesheet" href="${h}">`).join('')}
 <script>
-  // Turn on the motion layer before first paint so revealed content never flashes,
-  // and skip the intro curtain when it has already been shown on this visit.
+  // Turn on the motion layer before first paint so revealed content never flashes${p.home ? `,
+  // and skip the intro curtain when the visit has already begun.
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
-  try { if (sessionStorage.getItem('wl-intro')) document.documentElement.classList.add('intro-seen'); } catch (e) {}
+  try { if (sessionStorage.getItem('wl-intro')) document.documentElement.classList.add('intro-seen'); } catch (e) {}` : `.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');`}
 </script>
 ${SEG_HEAD}
 <script type="module" src="/assets/js/main.js?v=${V.js}"></script>${(p.js || []).map(s => `
@@ -196,13 +197,14 @@ ${SEG_HEAD}
 }
 
 export function top(p) {
-  return `<div class="loader" data-loader aria-hidden="true">
+  // The intro curtain belongs to the front page only (Mikkel, 22 Dec 2026)
+  return `${p.home ? `<div class="loader" data-loader aria-hidden="true">
   ${LOADER_WORD}
   <div class="loader__trust trust" data-loader-trust hidden></div>
   <div class="loader__count" data-lc>000</div>
   <div class="loader__tag">${esc(p.tag)}</div>
 </div>
-<div class="page">
+` : ''}<div class="page">
   <a href="#top" class="totop" data-sec="til-toppen" data-totop aria-label="Til toppen" data-burst>
     <svg viewBox="0 0 60 60" aria-hidden="true"><circle class="totop__track" cx="30" cy="30" r="27"></circle><circle class="totop__ring" data-totop-ring cx="30" cy="30" r="27"></circle></svg>
     <span aria-hidden="true">↑</span>
@@ -459,7 +461,7 @@ export function contact({ h2 = 'Klar til flere kunder?', lead, base, value, plac
           <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
           <p class="form__error" data-form-error hidden></p>
           <div style="display:flex"><button type="submit" class="form__submit" data-magnet data-burst>Send besked →</button></div>
-          <p class="form__note">Vi bruger dine oplysninger til at svare dig. Har du sagt ja til Meta Pixel, sender vi også din e-mail krypteret til Meta. Læs vores <a href="/privatliv">privatlivspolitik</a>.</p>
+          <p class="form__note">Vi bruger dine oplysninger til at svare dig. Har du sagt ja til annoncer i cookie-boksen, sender vi også din e-mail krypteret til Meta. Læs vores <a href="/privatliv">privatlivspolitik</a>.</p>
         </form>
         <div class="thanks" data-thanks hidden>
           <div class="thanks__h">Tak! 🎉</div>
@@ -638,7 +640,8 @@ export function band(p) {
           ${rest > 0 ? `<div class="sx-band__all" id="sx-band-all" data-band-all><div><ul>
             ${p.items.map(([t, d]) => `<li><span class="check" aria-hidden="true">✓</span><span><b>${esc(t)}</b>${esc(d)}</span></li>`).join('\n            ')}
           </ul></div></div>` : ''}
-          <div class="sx-band__cta">${priceCta('Pris', undefined, p.cta)}</div>
+          <div class="sx-band__cta">${priceCta('Pris', undefined, p.cta)}</div>${b.alt ? `
+          <p class="sx-band__alt">${esc(b.alt[0])} <a href="${esc(b.alt[1])}" data-event="Pris: ${esc(b.alt[2])}">${esc(b.alt[2])} →</a></p>` : ''}
         </div>
       </div>
     </section>`;

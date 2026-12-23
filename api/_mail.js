@@ -1,19 +1,22 @@
-// E-mail through Resend (https://resend.com), used by api/contact.js and api/bestil.js.
+// E-mail through Resend (https://resend.com), used by every form (contact, bestil, oensker, css, linkbuilding).
 // Files starting with _ are not deployed as their own endpoint.
 //
 // Environment variables (Vercel → Project → Settings → Environment Variables):
 //   RESEND_API_KEY  required
 //   CONTACT_TO      where leads and orders go (default: hej@webleads.dk)
-//   CONTACT_FROM    sender (default: Webleads <hej@webleads.dk>)
+//   CONTACT_FROM    sender of the receipts to visitors (default: Webleads <hej@webleads.dk>)
 //
-// Mail is sent from hej@webleads.dk. Until webleads.dk is verified in Resend, Resend refuses that
-// sender: mail to us is then sent again from Resend's test sender (which may only mail the
-// account's own address), and the receipt to the visitor is skipped. Once the domain is verified,
-// both work without any change here.
+// Mail to ourselves has its own sender, formular@webleads.dk: hej@webleads.dk is one of our own addresses in Gmail,
+// and Gmail files a mail from yourself under "Sendt" instead of the inbox (Mikkel, 22 Dec 2026). The address needs no
+// mailbox: a reply goes to the visitor (reply_to).
+//
+// Both senders need webleads.dk to be verified in Resend. If Resend refuses, mail to us is sent again from
+// Resend's test sender (which may only mail the account's own address), and the receipt to the visitor is skipped.
 
 const API = 'https://api.resend.com/emails';
 const TEST_FROM = 'Webleads <onboarding@resend.dev>';
 export const FROM = process.env.CONTACT_FROM || 'Webleads <hej@webleads.dk>';
+export const FORM_FROM = 'Webleads formular <formular@webleads.dk>';
 export const TO = process.env.CONTACT_TO || 'hej@webleads.dk';
 export const SITE = 'https://webleads.dk';
 
@@ -34,16 +37,17 @@ async function post(key, payload) {
   }
 }
 
-// Sends one e-mail. `toUs` marks mail to ourselves, which may fall back to the test sender.
+// Sends one e-mail. `toUs` marks mail to ourselves: it comes from FORM_FROM and may fall back to the test sender.
 // Returns true when Resend accepted it. Never throws.
 export async function sendMail(payload, { toUs = false, tag = 'mail' } = {}) {
   const key = process.env.RESEND_API_KEY;
   if (!key) { console.error(`${tag}: RESEND_API_KEY is not set`); return false; }
+  const from = toUs ? FORM_FROM : FROM;
   try {
-    let r = await post(key, { from: FROM, ...payload });
-    if (!r.ok && toUs && r.status >= 400 && r.status < 500 && FROM !== TEST_FROM) {
+    let r = await post(key, { from, ...payload });
+    if (!r.ok && toUs && r.status >= 400 && r.status < 500) {
       const why = (await r.text()).slice(0, 200);
-      console.error(`${tag}: ${FROM} was refused (${r.status}: ${why}), sending from the test sender instead. Verify webleads.dk in Resend.`);
+      console.error(`${tag}: ${from} was refused (${r.status}: ${why}), sending from the test sender instead. Verify webleads.dk in Resend.`);
       r = await post(key, { from: TEST_FROM, ...payload });
     }
     if (!r.ok) {
@@ -82,7 +86,7 @@ ${paras.map(p).join('\n')}
 ${button ? `<p style="margin:24px 0 28px"><a href="${esc(button.href)}" style="display:inline-block;background:#e0552b;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;padding:14px 24px;border-radius:999px">${esc(button.label)} →</a></p>` : ''}
 <p style="margin:0 0 28px;font-size:16px;line-height:1.55;color:#111">${regards}<br>Webleads</p>
 <p style="margin:0;padding-top:18px;border-top:1px solid #ecebe7;font-size:13px;line-height:1.6;color:#6b6760">
-<a href="mailto:hej@webleads.dk" style="color:#6b6760">hej@webleads.dk</a> · <a href="sms:+4541826799" style="color:#6b6760">${phone}</a> · <a href="${SITE}" style="color:#6b6760">webleads.dk</a><br>Webleads (Frost Digital ApS) · CVR 45737632</p>
+<a href="mailto:hej@webleads.dk" style="color:#6b6760">hej@webleads.dk</a> · <a href="sms:+4541826799" style="color:#6b6760">${phone}</a> · <a href="${SITE}" style="color:#6b6760">webleads.dk</a><br>Webleads (Frost Digital ApS), Rødovre · CVR 45737632</p>
 </div>
 </body></html>`;
   return { html, text };

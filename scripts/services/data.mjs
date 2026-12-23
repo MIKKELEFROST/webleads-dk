@@ -852,19 +852,20 @@ export const pages = [
     ],
     faqs: [
       ['Hvad er linkbuilding?', 'Det er at få andre hjemmesider til at linke til din. Google ser links fra gode, relevante sider som et tegn på, at din side er værd at vise.'],
-      ['Køber I links?', 'Vi bruger ikke linkfarme eller netværk, der kun findes for at sælge links, for det kan skade din side. Koster en artikel på en side penge, siger vi det altid på forhånd.'],
+      ['Køber I links?', 'Nogle af dem. Koster en artikel på en side penge, siger vi det altid på forhånd, og du bestemmer. Linkfarme, altså sider uden rigtige læsere, bruger vi ikke.'],
       ['Hvor hurtigt virker det?', 'Links virker over tid. Det tager typisk nogle måneder, før det for alvor kan ses på placeringerne.'],
       ['Hænger det sammen med SEO?', 'Ja. Links er én del af SEO. Teksterne og det tekniske på din side skal også være i orden.', ['/services/seo', 'Læs om SEO']],
       ['Hvad er et godt link?', 'Et link fra en rigtig side med rigtige læsere, der handler om det samme som dig eller ligger i dit område. Fx en lokalavis, en forening, en leverandør eller en fagblog.'],
       ['Hvor mange links skal jeg have?', 'Det afhænger af dine konkurrenter. Vi ser på, hvad de har, og lægger en plan. Få gode links slår mange dårlige.'],
-      ['Hvad koster linkbuilding?', '995 kr. i timen ekskl. moms. Koster en artikel på en side penge, siger vi det altid på forhånd, og du bestemmer.']
+      ['Hvad koster linkbuilding?', '995 kr. i timen ekskl. moms. Koster en artikel på en side penge, siger vi det altid på forhånd, og du bestemmer.'],
+      ['Kan jeg få links til en fast pris?', 'Ja. Med vores abonnement kan du lægge op til 50 links om måneden på danske sider for 999 kr. ekskl. moms. Du vælger selv siderne. Du kan skrive artiklerne selv eller få os til det for 299 kr. stykket. Der er ingen binding.', ['https://linkbuilding.webleads.dk/abonnement', 'Se abonnementet']]
     ],
     contact: 'Fortæl os hvilken side det handler om, og hvad du gerne vil findes på. Vi svarer inden for 24 timer.',
     placeholder: 'Hvilken side skal have flere links, og hvad vil du findes på?',
     layout: ['statement', 'showcase', 'facts', 'band', 'timeline', 'faqSplit', 'grid'],
-    statement: { kicker: 'Kort sagt', pill: 'spark', text: 'Et link fra en god side er en {anbefaling} til Google. | _Jo flere gode,_ *jo bedre.*', sub: 'Vi skaffer links fra rigtige danske sider med rigtige læsere. Ingen genveje, der kan skade din side.' },
+    statement: { kicker: 'Kort sagt', pill: 'spark', text: 'Et link fra en god side er en {anbefaling} til Google. | _Jo flere gode,_ *jo bedre.*', sub: 'Vi skaffer links fra rigtige danske sider med rigtige læsere, og du får adressen på hvert eneste.' },
     facts: { kicker: 'Linkbuilding, kort fortalt', items: [['Kilder', 'Danske sider', 'Relevante for dit fag, dit område eller dine kunder.'], ['Metode', 'Ingen linkfarme', 'Links, der også giver mening for et menneske.'], ['Overblik', 'Hvert link', 'Du får adressen på hvert link, vi skaffer.'], ['Svar', '24 timer', 'Skriv til os, så svarer vi inden for 24 timer.']] },
-    band: { chips: ['Relevante sider', 'Gæsteindlæg', 'Digital PR', 'Månedlig rapport'] },
+    band: { chips: ['Relevante sider', 'Gæsteindlæg', 'Digital PR', 'Månedlig rapport'], alt: ['Vil du selv vælge siderne?', 'https://linkbuilding.webleads.dk/abonnement', 'Se abonnementet til 999 kr./md.'] },
     flow: { h2: ['Først en plan.', 'Så links hver måned.'], lead: 'Du ved hele tiden, hvilke links vi har skaffet, og hvor de står.', end: 'Hver måned' }
   },
   {

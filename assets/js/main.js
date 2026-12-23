@@ -733,13 +733,13 @@ if (!motion) {
 /* ------------------------------------------------------------------ */
 
 function runEffects() {
-  // Intro curtain: shown on the first page of a visit, not again when moving between pages
+  // Intro curtain: only on the front page, and only when the visit starts there
   // (the class is set in <head> before first paint, so the curtain never flashes)
   const Ld = $('[data-loader]'), intro = !!Ld && !document.documentElement.classList.contains('intro-seen');
   const D = intro ? 1.5 : 0.1; // seconds the hero waits before it animates in
   if (Ld && !intro) Ld.remove();
+  try { sessionStorage.setItem('wl-intro', '1'); } catch (x) { /* fine */ }
   if (intro) {
-    try { sessionStorage.setItem('wl-intro', '1'); } catch (x) { /* fine */ }
     const lc = $('[data-lc]'), t0 = performance.now();
     requestAnimationFrame(() => requestAnimationFrame(() => $$('.loader__word span', Ld).forEach(s => s.style.transform = 'none')));
     let lifted = false;

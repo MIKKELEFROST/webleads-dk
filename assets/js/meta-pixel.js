@@ -1,19 +1,19 @@
-// Meta Pixel, only after the visitor says yes.
-// Until then nothing is loaded from Meta and no cookies are set. The choice is kept in
-// localStorage so we only ask once; any link with data-consent-open opens the question
-// again so the choice can be changed. Visitors with Global Privacy Control or Do Not Track
-// are not asked, but can still say yes through the link.
+// Meta Pixel, only after a yes to ads in the cookie box (samtykke.js). Until then nothing is loaded from Meta
+// and no cookies are set. A no afterwards revokes the pixel and deletes its cookies.
 //
-// Every event goes to Meta twice with the same event id: from the browser (fbq) and from
-// our server through /api/meta (Conversions API), so ad blockers do not lose it and Meta
-// counts it once. The Lead is sent from /api/contact instead, with e-mail and name hashed.
+// Every event goes to Meta twice with the same event id: from the browser (fbq) and from our server through
+// /api/meta (Conversions API), so ad blockers do not lose it and Meta counts it once. The Lead is sent from
+// /api/contact, /api/bestil and /api/css instead, with e-mail and name hashed. The cookies _fbp and _fbc are
+// shared by webleads.dk and its subdomains, and we make them ourselves when Meta's script is blocked, so Meta can
+// still match a lead to the ad the visitor clicked.
+//
+// Used on every webleads.dk address. On the subdomains the file is loaded from webleads.dk, so HOME is where
+// it came from, and the server copy goes there.
+
+import { onChoice, live, draft, setCookie, dropCookies } from './samtykke.js';
 
 const PIXEL_ID = '2323320305173396';
-const KEY = 'wl-meta-consent';
-const optOut = navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1';
-
-const read = () => { try { return localStorage.getItem(KEY); } catch (x) { return null; } };
-const save = v => { try { localStorage.setItem(KEY, v); } catch (x) { /* private mode: we ask again next time */ } };
+const HOME = new URL('/', import.meta.url).origin;
 const uid = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
 
 let on = false;
@@ -26,8 +26,9 @@ function flush() {
   clearTimeout(timer); timer = null;
   if (!queue.length) return;
   const body = JSON.stringify({ events: queue.splice(0, 20) });
-  const sent = navigator.sendBeacon && navigator.sendBeacon('/api/meta', new Blob([body], { type: 'application/json' }));
-  if (!sent) fetch('/api/meta', { method: 'POST', body, headers: { 'Content-Type': 'application/json' }, keepalive: true }).catch(() => {});
+  // text/plain: a plain request, so the subdomains can send it to webleads.dk without asking first
+  const sent = navigator.sendBeacon && navigator.sendBeacon(HOME + '/api/meta', new Blob([body], { type: 'text/plain' }));
+  if (!sent) fetch(HOME + '/api/meta', { method: 'POST', body, headers: { 'Content-Type': 'text/plain' }, mode: 'no-cors', credentials: 'include', keepalive: true }).catch(() => {});
   if (queue.length) flush();
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
@@ -59,7 +60,12 @@ const FROM_GA = {
   form_start: () => ['FormStart', {}, true],
   form_error: () => ['FormError', {}, true],
   bestil_open: () => ['InitiateCheckout', { content_name: 'Bestil en hjemmeside' }, false],
-  bestil_step: p => ['BestilStep', { step: p.step, name: p.name }, true]
+  bestil_step: p => ['BestilStep', { step: p.step, name: p.name }, true],
+  // Webleads Shopping
+  search: p => ['Search', { search_string: p.search_term }, false],
+  view_item: p => ['ViewContent', { content_name: p.product, content_category: p.category, value: p.value, currency: p.currency }, false],
+  // The price is the shop's, not our income, so it is not sent as `value`
+  shop_click: p => ['ShopClick', { shop: p.shop, content_name: p.product, price: p.price, currency: p.currency }, true]
 };
 export function fromAnalytics(name, params = {}) {
   const map = FROM_GA[name];
@@ -68,19 +74,28 @@ export function fromAnalytics(name, params = {}) {
   if (m) metaTrack(m[0], m[1], { custom: m[2] });
 }
 
-// The banner's own statistics go to GA4 through analytics.js (no import, so no loop between the files)
-const ga = (name, params) => document.dispatchEvent(new CustomEvent('wl:track', { detail: { name, params } }));
+/* -------- On and off -------- */
 
-/* -------- Consent -------- */
+// Meta's own cookies in Meta's own format (fb.<level>.<time>.<value>): _fbp is the browser, _fbc the ad click
+function metaCookies() {
+  const has = n => new RegExp('(?:^|;\\s*)' + n + '=').test(document.cookie);
+  const click = new URLSearchParams(location.search).get('fbclid');
+  if (click && /^[\w-]{10,500}$/.test(click)) setCookie('_fbc', `fb.1.${Date.now()}.${click}`, 90 * 86400);
+  if (!has('_fbp')) setCookie('_fbp', `fb.1.${Date.now()}.${Math.floor(1e9 + Math.random() * 9e9)}`, 90 * 86400);
+}
 
 let started = false;
 function grant() {
+  if (on || !live) return;
   on = true;
+  metaCookies();
   if (window.fbq) { window.fbq('consent', 'grant'); return; }
   // Meta's standard base code
   /* eslint-disable */
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
   /* eslint-enable */
+  // Without this Meta counts a page view of its own every time a script changes the address (search, a product window)
+  window.fbq.disablePushState = true;
   window.fbq('init', PIXEL_ID);
   metaTrack('PageView');
   if (started) return;
@@ -100,61 +115,12 @@ function revoke() {
   on = false;
   queue = [];
   if (window.fbq) window.fbq('consent', 'revoke');
-  // Remove the cookies Meta Pixel sets on our own domain
-  const host = location.hostname.replace(/^www\./, '');
-  for (const name of ['_fbp', '_fbc']) {
-    for (const domain of ['', host, '.' + host]) document.cookie = `${name}=; Max-Age=0; path=/${domain ? '; domain=' + domain : ''}`;
-  }
+  if (!draft) dropCookies(['_fbp', '_fbc']); // a draft is the customer's site: an earlier yes on ours still counts
 }
 
-const CSS = `
-.cc{position:fixed;z-index:2147483000;left:16px;right:16px;bottom:16px;max-width:440px;box-sizing:border-box;background:#111;color:#fff;border-radius:22px;padding:20px 20px 18px;box-shadow:0 18px 50px rgba(0,0,0,.28);font:15px/1.5 "DM Sans","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;opacity:0;transform:translateY(16px);transition:opacity .35s,transform .35s cubic-bezier(.2,.8,.2,1)}
-.cc.is-in{opacity:1;transform:none}
-.cc__t{margin:0 0 6px;font:800 21px/1.1 "Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;letter-spacing:-.03em}
-.cc__p{margin:0;color:rgba(255,255,255,.78)}
-.cc__p a{color:#fff;text-decoration:underline;text-underline-offset:2px}
-.cc__b{display:flex;gap:10px;margin-top:16px}
-.cc__b button{flex:1;-webkit-appearance:none;appearance:none;border:0;border-radius:999px;padding:13px 16px;background:#fff;color:#111;font:700 15px/1 "DM Sans","Helvetica Neue",Arial,sans-serif;cursor:pointer}
-.cc__b button:focus-visible,.cc__p a:focus-visible{outline:2px solid #e0552b;outline-offset:3px}
-@media (max-width:380px),(max-height:700px){.cc{left:10px;right:10px;bottom:10px;padding:16px 16px 14px;border-radius:20px;font-size:14px;line-height:1.45}.cc__t{font-size:19px}.cc__b{margin-top:12px}}
-@media (prefers-reduced-motion:reduce){.cc{transition:none}}`;
+onChoice(c => { if (c.ads) grant(); else revoke(); });
 
-function ask(trigger = 'automatisk') {
-  if (document.querySelector('.cc')) return;
-  const shown = performance.now();
-  ga('consent_view', { trigger });
-  if (!document.querySelector('style[data-cc]')) {
-    const st = document.createElement('style'); st.dataset.cc = ''; st.textContent = CSS; document.head.appendChild(st);
-  }
-  const el = document.createElement('div');
-  el.className = 'cc';
-  el.setAttribute('role', 'dialog');
-  el.setAttribute('aria-labelledby', 'cc-t');
-  el.innerHTML = '<p class="cc__t" id="cc-t">Må vi måle vores annoncer?</p>'
-    + '<p class="cc__p">Vi vil gerne bruge Meta Pixel til at måle vores annoncer på Facebook og Instagram og vise dem til folk, der har besøgt siden. Den sætter cookies og sender data om dit besøg til Meta. Siden virker lige godt uden. <a href="/privatliv#meta">Læs mere</a></p>'
-    + '<div class="cc__b"><button type="button" data-v="denied">Nej tak</button><button type="button" data-v="granted">Ja tak</button></div>';
-  el.addEventListener('click', e => {
-    const b = e.target.closest('button[data-v]'); if (!b) return;
-    ga('consent_choice', { choice: b.dataset.v === 'granted' ? 'ja' : 'nej', trigger, seconds: Math.round((performance.now() - shown) / 1000) });
-    save(b.dataset.v);
-    if (b.dataset.v === 'granted') grant(); else revoke();
-    el.classList.remove('is-in');
-    setTimeout(() => el.remove(), 350);
-  });
-  document.body.appendChild(el);
-  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('is-in')));
-}
-
-// Not on customer drafts (/udkast): they are the customer's site, not ours
-const draft = !!document.querySelector('[data-draft]');
-const choice = read();
-if (draft) { /* no pixel and no question */ }
-else if (choice === 'granted') grant();
-else if (!choice && !optOut) setTimeout(ask, document.querySelector('[data-loader]') ? 2800 : 600);
-
+// Someone reaching out by text, e-mail or phone
 document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('[data-consent-open]');
-  if (t) { e.preventDefault(); ask('link'); return; }
-  // Someone reaching out by text, e-mail or phone
   if (e.target.closest && e.target.closest('[data-ping], a[href^="sms:"], a[href^="mailto:"], a[href^="tel:"]')) metaTrack('Contact');
 });

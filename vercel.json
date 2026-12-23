@@ -36,6 +36,44 @@
       "permanent": true
     },
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "linkbuilding.webleads.dk"
+        }
+      ],
+      "destination": "/abonnement",
+      "permanent": false
+    },
+    {
+      "source": "/(abonnement|linkbuilding-abonnement){/}?",
+      "has": [
+        {
+          "type": "host",
+          "value": "webleads.dk"
+        }
+      ],
+      "destination": "https://linkbuilding.webleads.dk/abonnement",
+      "permanent": false
+    },
+    {
+      "source": "/linkbuilding-abonnement{/}?",
+      "destination": "/abonnement",
+      "permanent": false
+    },
+    {
+      "source": "/:path((?!abonnement/?$|linkbuilding-abonnement(?:/|$)|assets/|api/|_vercel/|favicon\\.ico$|robots\\.txt$|site\\.webmanifest$).+)",
+      "has": [
+        {
+          "type": "host",
+          "value": "linkbuilding.webleads.dk"
+        }
+      ],
+      "destination": "https://webleads.dk/:path",
+      "permanent": true
+    },
+    {
       "source": "/referencer",
       "destination": "/resultater",
       "permanent": false
@@ -116,6 +154,15 @@
       ]
     },
     {
+      "source": "/assets/js/(.*)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    },
+    {
       "source": "/(favicon.ico|site.webmanifest)",
       "headers": [
         {
@@ -187,6 +234,14 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/api/maal",
+      "destination": "/api/collect"
+    },
+    {
+      "source": "/abonnement{/}?",
+      "destination": "/linkbuilding-abonnement"
+    },
     {
       "source": "/tak/:side([a-z0-9-]+)",
       "destination": "/tak"

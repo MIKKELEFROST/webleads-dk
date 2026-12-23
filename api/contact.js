@@ -4,7 +4,7 @@
 // Environment variables (Vercel → Project → Settings → Environment Variables):
 //   RESEND_API_KEY  required
 //   CONTACT_TO      where leads go (default: hej@webleads.dk)
-//   CONTACT_FROM    sender (default: Webleads <hej@webleads.dk>, see api/_mail.js)
+//   CONTACT_FROM    sender of the receipt (default: Webleads <hej@webleads.dk>, see api/_mail.js)
 //   META_CAPI_TOKEN optional, sends the Lead to Meta too (see api/_meta.js)
 
 import { sendToMeta, userData } from './_meta.js';

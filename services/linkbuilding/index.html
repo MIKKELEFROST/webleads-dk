@@ -128,7 +128,7 @@
           "name": "Køber I links?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Vi bruger ikke linkfarme eller netværk, der kun findes for at sælge links, for det kan skade din side. Koster en artikel på en side penge, siger vi det altid på forhånd."
+            "text": "Nogle af dem. Koster en artikel på en side penge, siger vi det altid på forhånd, og du bestemmer. Linkfarme, altså sider uden rigtige læsere, bruger vi ikke."
           }
         },
         {
@@ -170,6 +170,14 @@
             "@type": "Answer",
             "text": "995 kr. i timen ekskl. moms. Koster en artikel på en side penge, siger vi det altid på forhånd, og du bestemmer."
           }
+        },
+        {
+          "@type": "Question",
+          "name": "Kan jeg få links til en fast pris?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ja. Med vores abonnement kan du lægge op til 50 links om måneden på danske sider for 999 kr. ekskl. moms. Du vælger selv siderne. Du kan skrive artiklerne selv eller få os til det for 299 kr. stykket. Der er ingen binding."
+          }
         }
       ]
     }
@@ -179,15 +187,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/main.css?v=20261208a">
+<link rel="stylesheet" href="/assets/css/main.css?v=20261222b">
 <link rel="stylesheet" href="/assets/css/bestil.css?v=3">
-<link rel="stylesheet" href="/assets/css/sections.css?v=20261208a">
-<link rel="stylesheet" href="/assets/css/show/linkbuilding.css?v=20261208a">
+<link rel="stylesheet" href="/assets/css/sections.css?v=20261222b">
+<link rel="stylesheet" href="/assets/css/show/linkbuilding.css?v=20261222b">
 <script>
-  // Turn on the motion layer before first paint so revealed content never flashes,
-  // and skip the intro curtain when it has already been shown on this visit.
+  // Turn on the motion layer before first paint so revealed content never flashes.
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
-  try { if (sessionStorage.getItem('wl-intro')) document.documentElement.classList.add('intro-seen'); } catch (e) {}
 </script>
 <script>
   // What the visitor sells (assets/js/segment.js): only the visitor's own choice in the tabs
@@ -197,17 +203,11 @@
     if (s && s.src === 'faner' && (s.seg === 'ydelser' || s.seg === 'webshop')) document.documentElement.setAttribute('data-seg', s.seg);
   })();
 </script>
-<script type="module" src="/assets/js/main.js?v=20261208b"></script>
-<script type="module" src="/assets/js/sections.js?v=20261208b"></script>
-<script type="module" src="/assets/js/show/linkbuilding.js?v=20261208b"></script>
+<script type="module" src="/assets/js/main.js?v=20261222b"></script>
+<script type="module" src="/assets/js/sections.js?v=20261222b"></script>
+<script type="module" src="/assets/js/show/linkbuilding.js?v=20261222b"></script>
 </head>
 <body>
-<div class="loader" data-loader aria-hidden="true">
-  <div class="loader__word"><span class="loader__icon"><img src="/assets/logo-icon-inverse.svg" alt="" width="64" height="64"></span><span style="transition-delay:0.06s">w</span><span style="transition-delay:0.12s">e</span><span style="transition-delay:0.18s">b</span><span style="transition-delay:0.24s">l</span><span style="transition-delay:0.30s">e</span><span style="transition-delay:0.36s">a</span><span style="transition-delay:0.42s">d</span><span style="transition-delay:0.48s">s</span><span style="transition-delay:0.54s">.</span></div>
-  <div class="loader__trust trust" data-loader-trust hidden></div>
-  <div class="loader__count" data-lc>000</div>
-  <div class="loader__tag">Linkbuilding 995 kr./time</div>
-</div>
 <div class="page">
   <a href="#top" class="totop" data-sec="til-toppen" data-totop aria-label="Til toppen" data-burst>
     <svg viewBox="0 0 60 60" aria-hidden="true"><circle class="totop__track" cx="30" cy="30" r="27"></circle><circle class="totop__ring" data-totop-ring cx="30" cy="30" r="27"></circle></svg>
@@ -331,7 +331,7 @@
     <section class="sx sx-stm" data-sec="pointe" data-stm style="--n:16">
       <div class="kicker sx-stm__k" data-reveal="0">Kort sagt</div>
       <h2 class="sx-stm__text"><span class="sx-w" style="--i:0">Et</span> <span class="sx-w" style="--i:1">link</span> <span class="sx-w" style="--i:2">fra</span> <span class="sx-w" style="--i:3">en</span> <span class="sx-w" style="--i:4">god</span> <span class="sx-w" style="--i:5">side</span> <span class="sx-w" style="--i:6">er</span> <span class="sx-w" style="--i:7">en</span> <span class="sx-w sx-w--pill" style="--i:8"><span class="sx-pill sx-pill--spark"><svg viewBox="0 0 24 24" aria-hidden="true" class="is-fill"><path d="M12 2.5c.7 5 2.6 7.1 7.6 7.9-5 .8-6.9 2.9-7.6 7.9-.7-5-2.6-7.1-7.6-7.9 5-.8 6.9-2.9 7.6-7.9z"/><path d="M19 15.5c.3 2 1 2.8 3 3.1-2 .3-2.7 1.1-3 3.1-.3-2-1-2.8-3-3.1 2-.3 2.7-1.1 3-3.1z"/></svg><span class="sx-pill__t">anbefaling</span></span></span> <span class="sx-w" style="--i:9">til</span> <span class="sx-w" style="--i:10">Google.</span> <br class="sx-br"><span class="sx-w dim" style="--i:11">Jo</span> <span class="sx-w dim" style="--i:12">flere</span> <span class="sx-w dim" style="--i:13">gode,</span> <span class="sx-w hot" style="--i:14">jo</span> <span class="sx-w hot sx-u" style="--i:15">bedre.<svg class="sx-u__l" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 20 C 60 6, 120 4, 170 12 S 260 26, 296 8"/></svg></span></h2>
-      <p class="sx-stm__sub" data-reveal="2">Vi skaffer links fra rigtige danske sider med rigtige læsere. Ingen genveje, der kan skade din side.</p>
+      <p class="sx-stm__sub" data-reveal="2">Vi skaffer links fra rigtige danske sider med rigtige læsere, og du får adressen på hvert eneste.</p>
     </section>
 
     <!-- Showcase for Linkbuilding: a link map on a dark stage. An example website (Kobolt Maler, a painter in Odense: made up)
@@ -596,6 +596,7 @@
             <li><span class="check" aria-hidden="true">✓</span><span><b>Direkte kontakt</b>Du taler med den, der laver arbejdet.</span></li>
           </ul></div></div>
           <div class="sx-band__cta"><a href="#kontakt" class="btn btn--dark" data-magnet data-burst data-event="Pris: Få en fast pris">Få en fast pris →</a></div>
+          <p class="sx-band__alt">Vil du selv vælge siderne? <a href="https://linkbuilding.webleads.dk/abonnement" data-event="Pris: Se abonnementet til 999 kr./md.">Se abonnementet til 999 kr./md. →</a></p>
         </div>
       </div>
     </section>
@@ -634,7 +635,7 @@
         </div>
         <div class="faq__item" data-reveal="1">
           <button type="button" class="faq__q" aria-expanded="false" aria-controls="faq-1">Køber I links?<span class="faq__icon" aria-hidden="true">+</span></button>
-          <div class="faq__a" id="faq-1"><div><p>Vi bruger ikke linkfarme eller netværk, der kun findes for at sælge links, for det kan skade din side. Koster en artikel på en side penge, siger vi det altid på forhånd.</p></div></div>
+          <div class="faq__a" id="faq-1"><div><p>Nogle af dem. Koster en artikel på en side penge, siger vi det altid på forhånd, og du bestemmer. Linkfarme, altså sider uden rigtige læsere, bruger vi ikke.</p></div></div>
         </div>
         <div class="faq__item" data-reveal="2">
           <button type="button" class="faq__q" aria-expanded="false" aria-controls="faq-2">Hvor hurtigt virker det?<span class="faq__icon" aria-hidden="true">+</span></button>
@@ -655,6 +656,10 @@
         <div class="faq__item" data-reveal="6">
           <button type="button" class="faq__q" aria-expanded="false" aria-controls="faq-6">Hvad koster linkbuilding?<span class="faq__icon" aria-hidden="true">+</span></button>
           <div class="faq__a" id="faq-6"><div><p>995 kr. i timen ekskl. moms. Koster en artikel på en side penge, siger vi det altid på forhånd, og du bestemmer.</p></div></div>
+        </div>
+        <div class="faq__item" data-reveal="7">
+          <button type="button" class="faq__q" aria-expanded="false" aria-controls="faq-7">Kan jeg få links til en fast pris?<span class="faq__icon" aria-hidden="true">+</span></button>
+          <div class="faq__a" id="faq-7"><div><p>Ja. Med vores abonnement kan du lægge op til 50 links om måneden på danske sider for 999 kr. ekskl. moms. Du vælger selv siderne. Du kan skrive artiklerne selv eller få os til det for 299 kr. stykket. Der er ingen binding. <a class="faq__more" href="https://linkbuilding.webleads.dk/abonnement" data-event="Spørgsmål: Se abonnementet">Se abonnementet →</a></p></div></div>
         </div>
       </div>
     </section>
@@ -960,7 +965,7 @@
           <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
           <p class="form__error" data-form-error hidden></p>
           <div style="display:flex"><button type="submit" class="form__submit" data-magnet data-burst>Send besked →</button></div>
-          <p class="form__note">Vi bruger dine oplysninger til at svare dig. Har du sagt ja til Meta Pixel, sender vi også din e-mail krypteret til Meta. Læs vores <a href="/privatliv">privatlivspolitik</a>.</p>
+          <p class="form__note">Vi bruger dine oplysninger til at svare dig. Har du sagt ja til annoncer i cookie-boksen, sender vi også din e-mail krypteret til Meta. Læs vores <a href="/privatliv">privatlivspolitik</a>.</p>
         </form>
         <div class="thanks" data-thanks hidden>
           <div class="thanks__h">Tak! 🎉</div>
@@ -979,7 +984,7 @@
   <nav class="sitemap" aria-label="Alle services"><b>Services</b><a href="/services/hjemmesider" data-event="Bund: Hjemmesider">Hjemmesider</a><a href="/services/webshop" data-event="Bund: Webshop">Webshop</a><a href="/services/branding" data-event="Bund: Branding og logo">Branding og logo</a><a href="/services/google-ads" data-event="Bund: Google Ads">Google Ads</a><a href="/services/meta-ads" data-event="Bund: Meta Ads">Meta Ads</a><a href="/services/linkedin-ads" data-event="Bund: LinkedIn Ads">LinkedIn Ads</a><a href="/services/tiktok-ads" data-event="Bund: TikTok Ads">TikTok Ads</a><a href="/services/snapchat-ads" data-event="Bund: Snapchat Ads">Snapchat Ads</a><a href="/services/pinterest-ads" data-event="Bund: Pinterest Ads">Pinterest Ads</a><a href="/services/youtube-annoncering" data-event="Bund: YouTube-annoncering">YouTube-annoncering</a><a href="/services/bing-ads" data-event="Bund: Bing Ads">Bing Ads</a><a href="/services/reddit-ads" data-event="Bund: Reddit Ads">Reddit Ads</a><a href="/services/google-shopping-ads" data-event="Bund: Google Shopping Ads">Google Shopping Ads</a><a href="/services/google-css" data-event="Bund: Google CSS">Google CSS</a><a href="/services/markedspladser" data-event="Bund: Salg på markedspladser">Salg på markedspladser</a><a href="/services/video" data-event="Bund: Video">Video</a><a href="/services/ugc" data-event="Bund: UGC-indhold">UGC-indhold</a><a href="/services/influencer-marketing" data-event="Bund: Influencer marketing">Influencer marketing</a><a href="/services/affiliate-marketing" data-event="Bund: Affiliate- og partnermarketing">Affiliate- og partnermarketing</a><a href="/services/organisk-instagram" data-event="Bund: Organisk Instagram">Organisk Instagram</a><a href="/services/organisk-facebook" data-event="Bund: Organisk Facebook">Organisk Facebook</a><a href="/services/organisk-tiktok" data-event="Bund: Organisk TikTok">Organisk TikTok</a><a href="/services/seo" data-event="Bund: SEO">SEO</a><a href="/services/lokal-seo" data-event="Bund: Lokal SEO">Lokal SEO</a><a href="/services/linkbuilding" aria-current="page" data-event="Bund: Linkbuilding">Linkbuilding</a><a href="/services/geo" data-event="Bund: GEO">GEO</a><a href="/services/chatgpt-ads" data-event="Bund: ChatGPT Ads">ChatGPT Ads</a><a href="/services/ai" data-event="Bund: AI">AI</a><a href="/services/automations" data-event="Bund: Automations">Automations</a><a href="/services/interne-systemer" data-event="Bund: Interne systemer og CRM">Interne systemer og CRM</a><a href="/services/app-udvikling" data-event="Bund: App-udvikling">App-udvikling</a><a href="/services/email-marketing" data-event="Bund: E-mail marketing">E-mail marketing</a><a href="/services/cro" data-event="Bund: CRO">CRO</a><a href="/services/tracking" data-event="Bund: Tracking">Tracking</a></nav>
   <!-- sitemap:end -->
   <footer class="footer">
-    <span>© 2026 Webleads</span><a href="https://www.instagram.com/webleads.dk/" target="_blank" rel="noopener" data-event="Footer: Instagram">Instagram</a><a href="/privatliv">Privatlivspolitik</a><a href="/privatliv#meta" data-consent-open>Cookies</a><span>CVR 45737632</span>
+    <span>© 2026 Webleads</span><a href="https://www.instagram.com/webleads.dk/" target="_blank" rel="noopener" data-event="Footer: Instagram">Instagram</a><a href="/privatliv">Privatlivspolitik</a><a href="/privatliv#cookies" data-consent-open>Cookies</a><span>Frost Digital ApS, Rødovre · CVR 45737632</span>
   </footer>
 </div>
 

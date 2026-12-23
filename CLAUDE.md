@@ -30,6 +30,7 @@ open work; README.md explains how the site is built.
   there as `eksempelCases` for the format only. Customers on the front page band and the results wall are the
   real ones in `scripts/services/partnere.mjs`.
 - Prices: only the ones Mikkel has set. A service without one says "Fast pris efter en snak" (`price: null`).
+- Linkbuilding: never promise a ranking, and never call a link safe or without risk.
 - Google CSS: follow `scripts/services/showcase/google-css-fakta.md` word for word ("op til 20%" always with the
   estimate sentence, no "rabat", no "garanteret", no "Ingen binding").
 
@@ -42,6 +43,7 @@ open work; README.md explains how the site is built.
 | Advertising | First channel 8.000 kr./md., each extra 5.000 kr./md. Google Ads + Google Shopping Ads count as one channel (8.000 together). Channels: Google, Meta, LinkedIn, TikTok, Snapchat, Pinterest, YouTube, Bing, Reddit, ChatGPT | `content.js` `KANAL`, `kanalPriser` |
 | Monthly, 8.000 kr./md. | Organic Instagram, Facebook and TikTok, e-mail marketing, markedspladser, affiliate and influencer marketing | `data.mjs`, `content.js` `priser` |
 | By the hour, 995 kr. | SEO, Lokal SEO, linkbuilding, GEO, CRO, tracking | `content.js` `SEO_TIMER`, `priser` |
+| Linkbuilding subscription | 999 kr./md. for up to 50 links on 1.000+ Danish sites (Mikkel). 299 kr. per article, at least 500 words and at most 2 links, links stay 12 months (approved by Mikkel, 22 Dec 2026) | `linkbuilding-abonnement/`, `api/linkbuilding.js` |
 | Google CSS | Free (Mikkel, 9 Nov 2026) through our own CSS, Webleads Shopping (https://shopping.webleads.dk): no subscription, no fee per click | `scripts/services/data.mjs` |
 | Webshop (Shopify) | from 12.995 kr. plus options | `assets/js/show/webshop.js` `PRICES` |
 | Automations | from 4.999 kr. + 499 kr./md. | `content.js` |
@@ -62,6 +64,8 @@ node scripts/services/og.mjs [slug]        # share images in assets/og/
 node scripts/dev/server.mjs 8790           # local server (static + /api), http://127.0.0.1:8790
 node scripts/dev/check-pages.mjs --click   # every page × desktop/phone/reduced motion, showcase buttons
 node scripts/dev/check-prices.mjs          # price rules in the contact form and the webshop calculator
+node scripts/dev/check-boks.mjs            # the cookie box on seven screens and in five languages
+node scripts/dev/check-tracking.mjs        # what Google and Meta get after a yes, a no and no answer (needs webleads-css-shopping, built)
 ```
 
 Bump `V` in `scripts/services/lib.mjs` when shared CSS/JS changes. In a showcase, never use the attribute
@@ -69,22 +73,18 @@ Bump `V` in `scripts/services/lib.mjs` when shared CSS/JS changes. In a showcase
 
 ## Don't
 
+- Don't make anything that costs money on Vercel (Mikkel, 22 Dec 2026): pages are files, not functions, and no scheduled
+  jobs there. Every deployment costs about 10 øre in build time, so push finished work, not every small step.
 - Don't use Composio. Don't make videos on Higgsfield unless Mikkel asks.
 - In the SoMe calendar (Google Sheets), never write column M (rules in `scripts/social/README.md`).
 - Don't delete published artifacts unless asked. Don't create Make objects that aren't needed.
 
-## Open items (5 Nov 2026)
+## Open items (22 Dec 2026)
 
-- Customer logos for the partner band: the session's network must allow the customers' domains (cloud
-  environment → Edit → Network access → Allowed domains). Then take each logo from their site and add
-  `logo: '/assets/partnere/<file>'` in `partnere.mjs`. Domains: nuttetbaby.dk, byminella.dk, iwao.dk,
-  recoverym8.dk, carelaxdanmark.dk, gladteknik.dk, uniqvvs.dk, holmsmaler.dk, mikkelbranth.dk, raadvadkro.dk,
-  fastelavnskostumer.dk, halloweenkostumer.dk, 3match.dk (and their www. versions).
-  Also fill in `fag`/`by` for the customers that only show their domain.
+- linkbuilding.webleads.dk: the real list of sites replaces `EKSEMPLER` in `lb.js`.
+- All 13 customers have their name, trade and town; Mikkel Branth's site has no logo, so the name is written.
 - Prices for Video and App-udvikling (now "Fast pris efter en snak").
 - Real cases for `/resultater` (numbers and quotes, with the customer's permission).
-- shopping.webleads.dk (separate project): the footer still shows the placeholder "[Adresse, postnr. og by]";
-  Google wants the address that matches the CVR registration. The site sends `noindex, nofollow`.
 - Social: re-render reels story-21 and story-23 (`node scripts/social/render-reel.mjs <html> 9`); the weekly
   content task lacks the Google Sheets connector and the repo; Mikkel updates the Facebook intro by hand.
 - The explainer video section on `/services/hjemmesider` is prepared but not switched on (README, Explainer-video).

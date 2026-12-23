@@ -223,7 +223,7 @@ export default function ({ lib, data, showcase }) {
     pageType: 'resultater', slug: 'resultater', title, description, url: u,
     og: '/assets/og/forside.png', ogAlt: 'Webleads: cases, resultater og anmeldelser.',
     ...(demo ? { robots: 'noindex, nofollow', bar: 'Demo: kunderne, tallene og citaterne er eksempler, indtil de rigtige er på plads.' } : {}),
-    tag: 'Resultater', subject: 'Møde med Webleads',
+    subject: 'Møde med Webleads',
     msg: 'Hej, jeg har set jeres cases på webleads.dk og vil gerne høre mere. Kan vi opsætte et møde?',
     nav, css: [...(wall ? pt.css : []), ...me.css], js: [...(wall ? pt.js : []), ...me.js],
     ld: {

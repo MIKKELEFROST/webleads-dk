@@ -5,7 +5,7 @@
 // Environment variables (same as api/contact.js):
 //   RESEND_API_KEY  required to get the e-mails; without it the visitor still gets the draft
 //   CONTACT_TO      where orders go (default: hej@webleads.dk)
-//   CONTACT_FROM    sender (default: Webleads <hej@webleads.dk>, see api/_mail.js)
+//   CONTACT_FROM    sender of the receipt (default: Webleads <hej@webleads.dk>, see api/_mail.js)
 //   META_CAPI_TOKEN optional, sends the Lead to Meta too (api/_meta.js)
 //
 // The visitor also gets the link to the draft by e-mail (once webleads.dk is verified in Resend).

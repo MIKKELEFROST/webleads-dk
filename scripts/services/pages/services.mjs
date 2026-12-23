@@ -29,7 +29,7 @@ export default function ({ lib, data }) {
     p: {
       pageType: 'alle-services', slug: 'services',
       title, description, url: u, og: '/assets/og/forside.png', ogAlt: 'Webleads: alle services på én side.',
-      tag: 'Alle services', subject: 'Spørgsmål til Webleads',
+      subject: 'Spørgsmål til Webleads',
       msg: 'Hej, jeg har kigget på jeres services på webleads.dk og vil gerne høre mere.',
       nav: [['Services', '/services'], ['Hjemmesider', '/services/hjemmesider'], ['Resultater', '/resultater']],
       kontakt: '/#kontakt',

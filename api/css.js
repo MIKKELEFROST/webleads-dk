@@ -3,9 +3,10 @@
 // so this function answers CORS for that origin only. It sends the sign-up to us and a short receipt
 // to the shop in the language of the page it came from, through Resend (api/_mail.js).
 //
-// Environment variables: the same as api/contact.js (RESEND_API_KEY, CONTACT_TO, CONTACT_FROM).
+// Environment variables: the same as api/contact.js (RESEND_API_KEY, CONTACT_TO, CONTACT_FROM, META_CAPI_TOKEN).
 
 import { sendMail, receipt, esc, TO } from './_mail.js';
+import { sendToMeta, userData } from './_meta.js';
 
 const SHOPPING = 'https://shopping.webleads.dk';
 // Local dev servers may call it too; they can only reach it from the developer's own machine
@@ -58,6 +59,7 @@ export default async function handler(req, res) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Access-Control-Allow-Credentials', 'true'); // Meta's cookies come along, so the lead can be matched
     res.setHeader('Access-Control-Max-Age', '86400');
     res.setHeader('Vary', 'Origin');
   }
@@ -116,6 +118,18 @@ export default async function handler(req, res) {
     }, r.words)
   }, { tag: 'css' });
 
+  // The same Lead as the browser's (same event id), with e-mail and name hashed. Only after a yes to ads.
+  if (body.meta_consent === 'yes' && typeof body.meta_event_id === 'string') {
+    await sendToMeta([{
+      event_name: 'Lead',
+      event_time: Math.floor(Date.now() / 1000),
+      event_id: body.meta_event_id.slice(0, 64),
+      action_source: 'website',
+      event_source_url: SHOPPING + (/^\/[a-z/]*$/.test(s(body.side, 40)) ? s(body.side, 40) : R[lang].path),
+      user_data: userData(req, { email, name: navn }),
+      custom_data: { content_name: 'Google CSS' }
+    }]);
+  }
   return res.status(200).json({ ok: true, kvittering });
 }
 

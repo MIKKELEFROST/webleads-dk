@@ -143,7 +143,7 @@ for (const p of pages) {
   out(`services/${p.slug}/index.html`, page({
     pageType: `service_${p.slug}`, slug: p.slug,
     title: `${p.name} · ${p.short} · Webleads`, description: p.description, url: url(p.slug), og: `/assets/og/${p.slug}.png`, ogAlt: `Webleads: ${p.name}. ${p.short}.`, ld: serviceLd(p, s),
-    tag: `${p.name}${s.value ? ' ' + s.price : ''}`, subject: `Møde om ${p.name}`,
+    subject: `Møde om ${p.name}`,
     msg: `Hej, jeg var lige inde på webleads.dk og vil gerne høre mere om ${p.name}. Kan vi opsætte et møde?`,
     nav,
     css: [...(own ? [`/assets/css/sections.css?v=${V.css}`] : []), ...sc.css],
