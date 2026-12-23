@@ -208,7 +208,7 @@ const priceLines = names => {
     const p = priser[n]; if (!p) return [n, 'Pris efter en snak'];
     if (p.gratis) return [n, 'Gratis'];
     if (p.time) return hours() ? [`${n} · ${timerTxt(hours())}`, kr(p.time * hours()) + '/md.'] : [n, kr(p.time) + '/time'];
-    if (p.kanal) { groups.push(p.kanal); const v = kanalPriser(groups).at(-1); return [n, v ? kr(v) + '/md.' : 'Uden ekstra pris']; }
+    if (p.kanal) { groups.push(p.kanal); const v = kanalPriser(groups).slice(-1)[0]; return [n, v ? kr(v) + '/md.' : 'Uden ekstra pris']; }
     return [n, (p.fra ? 'fra ' : '') + [p.once ? kr(p.once) : '', p.md ? kr(p.md) + '/md.' : ''].filter(Boolean).join(' + ')];
   });
 };
@@ -1114,3 +1114,5 @@ function runEffects() {
   };
   requestAnimationFrame(loop);
 }
+
+window.wlKlar = true; // the safety net in <head> (NET in scripts/services/lib.mjs) can stand down

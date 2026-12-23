@@ -182,10 +182,10 @@ if (want('hjemmesider')) {
   const f = join(ROOT, 'services/hjemmesider/index.html');
   const html = readFileSync(f, 'utf8');
   for (const m of ['sitemap:start', 'seg-head:start', 'seg-bar:start', 'mega:start']) if (!html.includes(m)) throw new Error(`services/hjemmesider/index.html mangler <!-- ${m} --> … (se build.mjs)`);
-  // The list of services, the segment tabs (lib.SEG_HEAD, lib.SEG_BAR), the mega menu (lib.mega), the footer and the version of the shared CSS and JS
+  // The list of services, the safety net and the segment tabs (lib.NET, lib.SEG_HEAD, lib.SEG_BAR), the mega menu (lib.mega), the footer and the version of the shared CSS and JS
   const next = html
     .replace(/<!-- sitemap:start[\s\S]*?<!-- sitemap:end -->/, sitemap('hjemmesider'))
-    .replace(/(<!-- seg-head:start[^>]*-->)[\s\S]*?(<!-- seg-head:end -->)/, (_, a, b) => `${a}\n${lib.SEG_HEAD}\n${b}`)
+    .replace(/(<!-- seg-head:start[^>]*-->)[\s\S]*?(<!-- seg-head:end -->)/, (_, a, b) => `${a}\n${lib.NET}\n${lib.SEG_HEAD}\n${b}`)
     .replace(/(<!-- seg-bar:start[^>]*-->)[\s\S]*?(<!-- seg-bar:end -->)/, (_, a, b) => `${a}\n    ${lib.SEG_BAR}\n    ${b}`)
     .replace(/(<!-- mega:start[^>]*-->)[\s\S]*?(<!-- mega:end -->)/, (_, a, b) => `${a}\n        ${lib.mega({ slug: 'hjemmesider' })}\n        ${b}`)
     .replace(/<footer class="footer">[\s\S]*?<\/footer>/, () => lib.FOOTER)

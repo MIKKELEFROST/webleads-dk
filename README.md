@@ -102,6 +102,7 @@ node scripts/dev/check-pages.mjs [--click]   # every page × desktop/phone/reduc
                                              # requests, overflow, menu links; --click presses the showcase buttons
 node scripts/dev/check-prices.mjs            # price rules in the contact form and the webshop calculator
 node scripts/dev/check-boks.mjs              # the cookie box: covers no main button, fits in five languages, saves the answer
+node scripts/dev/check-net.mjs               # a script that cannot be fetched never leaves the page hidden
 node scripts/dev/check-tracking.mjs          # what Google and Meta get after a yes, a no and no answer, also on
                                              # linkbuilding and shopping (that one needs webleads-css-shopping
                                              # next to this repo, built)
@@ -275,6 +276,8 @@ Without the token the browser pixel still works; only the server copy is skipped
 ## Accessibility and motion
 
 Visitors with "reduce motion" switched on get a static page: no intro curtain, the text is fully visible, the demo shows the finished site, "Sådan virker det" is not pinned (and has no search animation) and the balls are a clickable grid.
+
+The same static page is the safety net (`NET` in `scripts/services/lib.mjs`, in `<head>` on every built page). With motion on, the headline and everything with `data-reveal` are hidden until `main.js` runs, and the front page is behind the orange intro. So if a script cannot be fetched, the page is loaded once more (not for search engines), and if that does not help, or `main.js` is not up after 6 seconds, the class `motion` is removed and everything is shown. New script tags on these pages need `onerror="wlFejl(1)"`.
 
 ## Sådan virker det
 
