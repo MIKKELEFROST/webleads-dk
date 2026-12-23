@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { SITE, services, pages, front, segments, groups, short } from './data.mjs';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const V = { css: '20261222b', js: '20261222b' };
+export const V = { css: '20261223a', js: '20261223a' };
 export const GENERATED = '<!-- Genereret af scripts/services/build.mjs (indhold i scripts/services/). Ret der, ikke her. -->';
 
 /* What the visitor sells: the tabs above the menu (data.mjs → segments, assets/js/segment.js) */
@@ -112,8 +112,14 @@ export const WM = `<section class="wm" data-wm aria-hidden="true" data-sec="bund
       <div class="wm__word">${'webleads.'.split('').map(c => `<span data-wl>${c}</span>`).join('')}</div>
     </section>`;
 
+// The company at the bottom of every page: the law asks for name, address, e-mail and CVR on the site
+// (e-handelsloven § 7; the e-mail is under Kontakt). /privatliv, /referencer and linkbuilding-abonnement/
+// are written by hand, and so are the data for Google on /services/hjemmesider: change a new address there too.
+export const FIRMA = { navn: 'Frost Digital ApS', gade: 'Rødovre Parkvej 237, 2. th.', postnr: '2610', by: 'Rødovre', cvr: '45737632' };
+const firmalinje = `${FIRMA.navn} · ${FIRMA.gade.replace('2. th.', '2.&nbsp;th.')}, ${FIRMA.postnr}&nbsp;${FIRMA.by} · CVR&nbsp;${FIRMA.cvr}`;
+
 export const FOOTER = `<footer class="footer">
-    <span>© 2026 Webleads</span><a href="https://www.instagram.com/webleads.dk/" target="_blank" rel="noopener" data-event="Footer: Instagram">Instagram</a><a href="/privatliv">Privatlivspolitik</a><a href="/privatliv#cookies" data-consent-open>Cookies</a><span>Frost Digital ApS, Rødovre · CVR 45737632</span>
+    <span>© 2026 Webleads</span><a href="https://www.instagram.com/webleads.dk/" target="_blank" rel="noopener" data-event="Footer: Instagram">Instagram</a><a href="/privatliv">Privatlivspolitik</a><a href="/privatliv#cookies" data-consent-open>Cookies</a><span class="footer__firma">${firmalinje}</span>
   </footer>`;
 
 export const MODAL = `<div class="modal" data-modal-root hidden role="dialog" aria-modal="true" aria-labelledby="m-title">
@@ -871,10 +877,10 @@ export function frontLd() {
         image: `${SITE}/assets/og/forside.png`,
         description: front.description,
         email: 'hej@webleads.dk',
-        vatID: 'DK45737632',
-        taxID: '45737632',
+        vatID: `DK${FIRMA.cvr}`,
+        taxID: FIRMA.cvr,
         areaServed: { '@type': 'Country', name: 'Danmark' },
-        address: { '@type': 'PostalAddress', addressCountry: 'DK' },
+        address: { '@type': 'PostalAddress', streetAddress: FIRMA.gade, postalCode: FIRMA.postnr, addressLocality: FIRMA.by, addressCountry: 'DK' },
         priceRange: 'Fra 995 kr.',
         sameAs: ['https://www.instagram.com/webleads.dk/'],
         knowsAbout: [...services.map(s => s.t), 'Interne systemer'],
