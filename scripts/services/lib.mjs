@@ -6,8 +6,22 @@ import { fileURLToPath } from 'node:url';
 import { SITE, services, pages, front, segments, groups, short } from './data.mjs';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const V = { css: '20261223a', js: '20261223a' };
+export const V = { css: '20261223b', js: '20261223b' };
 export const GENERATED = '<!-- Genereret af scripts/services/build.mjs (indhold i scripts/services/). Ret der, ikke her. -->';
+
+// The page is hidden until main.js runs (the orange intro on the front page, the headline and .motion [data-reveal] everywhere).
+// So a script that cannot be fetched must never leave it that way: every script tag below calls wlFejl on error. The page is
+// then loaded once more (not for search engines), and if that does not help, everything is shown without motion. The same
+// happens if main.js has not set wlKlar (its last line) after 6 seconds. Nothing is stored. Test: scripts/dev/check-net.mjs
+export const NET = `<script>
+  // A script that cannot be fetched must never leave the page hidden (scripts/services/lib.mjs, NET)
+  window.wlFejl = function (igen) {
+    var n = performance.navigation;
+    if (igen && n && n.type !== 1 && performance.now() < 5000 && !/bot|google|crawl|spider/i.test(navigator.userAgent)) return setTimeout(function () { location.reload(); }, 1000);
+    document.documentElement.classList.remove('motion');
+  };
+  setTimeout(function () { if (!window.wlKlar) wlFejl(); }, 6000);
+</script>`;
 
 /* What the visitor sells: the tabs above the menu (data.mjs → segments, assets/js/segment.js) */
 // Runs in <head> before the page is drawn, so the visitor's own choice is shown at once. Only a choice made in
@@ -196,9 +210,10 @@ ${ld(p.ld)}
   try { if (sessionStorage.getItem('wl-intro')) document.documentElement.classList.add('intro-seen'); } catch (e) {}` : `.
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');`}
 </script>
+${NET}
 ${SEG_HEAD}
-<script type="module" src="/assets/js/main.js?v=${V.js}"></script>${(p.js || []).map(s => `
-<script type="module" src="${s}"></script>`).join('')}
+<script type="module" src="/assets/js/main.js?v=${V.js}" onerror="wlFejl(1)"></script>${(p.js || []).map(s => `
+<script type="module" src="${s}" onerror="wlFejl(1)"></script>`).join('')}
 </head>`;
 }
 
