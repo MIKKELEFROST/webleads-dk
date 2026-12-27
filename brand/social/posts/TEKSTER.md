@@ -282,6 +282,136 @@ Første kommentar: #gavekort #webshop #hjemmeside #frisør #massage #småvirksom
 | 23 | `story-23-instagram-paa-siden.mp4` | Dit Instagram-feed på siden, links til dine profiler og pæn visning, når siden deles. Med i prisen. ↓ Gratis tilbud via linket i bio. |
 | 24 | `story-24-gavekort.mp4` | Gavekort og produkter direkte fra din hjemmeside. Vi kan lave webshoppen. ↓ Skriv til os via linket i bio. |
 
+## CSS-videoerne (reels, 5. januar til 2. marts 2027, tirsdag kl. 10.00)
+
+På Facebook er teksten den samme, men med et klikbart link og 2-3 hashtags til sidst. Begge tekster står i kalenderen.
+
+### css-01 · Annoncen (5/1 2027)
+
+Står der "Fra Google" under dine Shopping-annoncer?
+
+Så går de gennem Googles egen CSS, og den trækker en margin af dit bud, før du kommer med i auktionen. Du betaler op til 25% mere for det samme klik.
+
+Vi har lavet vores egen CSS. Den hedder Webleads Shopping, den er gratis, og hele dit bud tæller.
+
+↓ Skift gratis på shopping.webleads.dk/webshops
+
+Google oplyser ikke marginens størrelse. Branchen anslår 20% af buddet. Det svarer til 25% mere. Stemmen er lavet med AI.
+
+Første kommentar: #googleads #googleshopping #webshop #ecommerce #webshopejer #onlinemarketing #webleads
+
+### css-04 · Find forskellen (12/1 2027)
+
+Samme krus. Samme pris. Samme shop. Kan du finde forskellen?
+
+Du har tre sekunder. Den ene annonce betaler op til 25% mere for det samme klik.
+
+Kig så på dine egne annoncer. Står der "Fra Google" nederst, kan du skifte gratis. Dine kampagner bliver, som de er.
+
+↓ Skift gratis på shopping.webleads.dk/webshops
+
+Google oplyser ikke marginens størrelse. Branchen anslår 20% af buddet. Det svarer til 25% mere. Stemmen er lavet med AI.
+
+Første kommentar: #findforskellen #googleads #googleshopping #webshop #webshopejer #ecommerce #webleads
+
+### css-07 · Kassebonen (19/1 2027)
+
+Har du en webshop, og kører du Google Ads?
+
+Så er her bonen på dit bud. Googles egen CSS trækker en margin, før du kommer med i auktionen.
+
+Hos Webleads Shopping er både margin, oprettelse og abonnement 0 kr., og der er ingen binding. I alt: 0 kr.
+
+↓ Skift gratis på shopping.webleads.dk/webshops
+
+Stemmen er lavet med AI.
+
+Første kommentar: #googleads #googleshopping #webshop #shopify #woocommerce #ecommerce #webleads
+
+### css-10 · Bomvejen (26/1 2027)
+
+Betaler dit bud bompenge?
+
+Det gør det, hvis der står "Fra Google" på dine Shopping-annoncer. Så når måske kun 80% af buddet frem til auktionen.
+
+Med Webleads Shopping når hele buddet frem. Bruger du 10.000 kr. om måneden, kan det være op til 500 klik mere.
+
+↓ Skift bane gratis på shopping.webleads.dk/webshops
+
+Eksempel med 5 kr. og 4 kr. pr. klik. Google oplyser ikke marginens størrelse. Branchen anslår 20% af buddet. Stemmen er lavet med AI.
+
+Første kommentar: #googleads #googleshopping #webshop #annoncering #webshopejer #ecommerce #webleads
+
+### css-06 · Afgangstavlen (2/2 2027)
+
+Opmærksomhed, alle webshops!
+
+Står der "Fra Google" på jeres Shopping-annoncer, rejser I på den dyre billet: op til 25% mere pr. klik.
+
+Skift her til Webleads Shopping. Prisen er 0 kr., der er ingen binding, og jeres kampagner bliver på sporet.
+
+↓ Skift gratis på shopping.webleads.dk/webshops
+
+Google oplyser ikke marginens størrelse. Branchen anslår 20% af buddet. Det svarer til 25% mere. Stemmen er lavet med AI.
+
+Første kommentar: #googleads #googleshopping #webshop #ecommerce #onlinesalg #webshopejer #webleads
+
+### css-09 · Koden (9/2 2027)
+
+Bruger du Google som CSS? Nej, ikke den slags CSS.
+
+En CSS er den prissammenligning, dine Shopping-annoncer går igennem. Står der "Fra Google" nederst i annoncen, bruger du Googles egen, og den trækker en margin af dit bud.
+
+Det er kun én linje, du skal rette. Gratis og uden binding.
+
+↓ Skift gratis på shopping.webleads.dk/webshops
+
+Stemmen er lavet med AI.
+
+Første kommentar: #googleads #googleshopping #webshop #webudvikling #shopify #ecommerce #webleads
+
+### css-03 · Pizzabuddet (16/2 2027)
+
+Du bestiller en hel pizza. Men buddet spiser et stykke på vejen.
+
+Ville du finde dig i det? Det gør du måske allerede. Står der "Fra Google" under dine Shopping-annoncer, ryger der en bid af dit bud, før det når frem til auktionen.
+
+Webleads Shopping leverer hele buddet. Gratis og uden binding.
+
+↓ Skift bud på shopping.webleads.dk/webshops
+
+Stemmen er lavet med AI.
+
+Første kommentar: #googleads #googleshopping #webshop #webshopejer #annoncering #ecommerce #webleads
+
+### css-08 · Chatten (23/2 2027)
+
+"Hvorfor står der Fra Google på mine Shopping-annoncer?"
+
+Fordi Google er dit mellemled. Så kan du komme til at betale op til 25% mere pr. klik end din konkurrent.
+
+Det er gratis at skifte, og vi rører ikke dine kampagner.
+
+↓ Skift gratis på shopping.webleads.dk/webshops
+
+Google oplyser ikke marginens størrelse. Branchen anslår 20% af buddet. Det svarer til 25% mere. Stemmerne er lavet med AI.
+
+Første kommentar: #googleads #googleshopping #webshop #ecommerce #webshopejer #onlinemarketing #webleads
+
+### css-02 · Papirklip (2/3 2027)
+
+Klip! Der røg en krone af dit bud.
+
+Står der "Fra Google" nederst på dine Shopping-annoncer, bliver der klippet i dit bud hver eneste gang. Så kan du ende med at betale op til 25% mere for det samme klik.
+
+Smid saksen ud, og skift til Webleads Shopping. Det er gratis, og der er ingen binding.
+
+↓ Skift gratis på shopping.webleads.dk/webshops
+
+Google oplyser ikke marginens størrelse. Branchen anslår 20% af buddet. Det svarer til 25% mere. Stemmen er lavet med AI.
+
+Første kommentar: #googleads #googleshopping #webshop #ecommerce #onlinemarketing #webshopejer #webleads
+
 ---
 
 # Highlights

@@ -31,8 +31,8 @@ open work; README.md explains how the site is built.
   real ones in `scripts/services/partnere.mjs`.
 - Prices: only the ones Mikkel has set. A service without one says "Fast pris efter en snak" (`price: null`).
 - Linkbuilding: never promise a ranking, and never call a link safe or without risk.
-- Google CSS: follow `scripts/services/showcase/google-css-fakta.md` word for word ("op til 20%" always with the
-  estimate sentence, no "rabat", no "garanteret", no "Ingen binding").
+- Google CSS: follow `scripts/services/showcase/google-css-fakta.md` word for word ("op til 20%" and "op til
+  25% mere pr. klik" always with the estimate sentence, no "rabat", no "garanteret").
 
 ## Prices (ex. VAT; the code is the source)
 
@@ -80,12 +80,13 @@ Bump `V` in `scripts/services/lib.mjs` when shared CSS/JS changes. In a showcase
 - In the SoMe calendar (Google Sheets), never write column M (rules in `scripts/social/README.md`).
 - Don't delete published artifacts unless asked. Don't create Make objects that aren't needed.
 
-## Open items (22 Dec 2026)
+## Open items (27 Dec 2026)
 
 - linkbuilding.webleads.dk: the real list of sites replaces `EKSEMPLER` in `lb.js`.
 - All 13 customers have their name, trade and town; Mikkel Branth's site has no logo, so the name is written.
 - Prices for Video and App-udvikling (now "Fast pris efter en snak").
 - Real cases for `/resultater` (numbers and quotes, with the customer's permission).
-- Social: re-render reels story-21 and story-23 (`node scripts/social/render-reel.mjs <html> 9`); the weekly
+- Social: nine CSS videos (`css-NN`) go out one a week, Tuesdays 5 Jan to 2 Mar 2027 (`scripts/social/README.md`). Their
+  calendar rows are `Pause` until the files are live; css-03, css-08 and css-02 wait for their new voices. The weekly
   content task lacks the Google Sheets connector and the repo; Mikkel updates the Facebook intro by hand.
 - The explainer video section on `/services/hjemmesider` is prepared but not switched on (README, Explainer-video).

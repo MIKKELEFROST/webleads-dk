@@ -371,6 +371,9 @@ Skriv til os → https://webleads.dk/?utm_source=facebook&utm_medium=social&utm_
 ## Reels 16–24
 Samme tekst som på Instagram, men med link: `https://webleads.dk/?utm_source=facebook&utm_medium=social&utm_campaign=reel` + `#kontakt` (16, 18, 20 og 24), `#pris` (21 og 23) eller `#tilvalg` (17, 19 og 22). Teksterne står i kalenderen.
 
+## CSS-videoerne (reels, 5. januar til 2. marts 2027)
+Samme tekst som på Instagram (`brand/social/posts/TEKSTER.md`), men med link: `https://shopping.webleads.dk/webshops/?utm_source=facebook&utm_medium=social&utm_campaign=reel&utm_content=css-NN` og 3 hashtags til sidst. Teksterne står i kalenderen.
+
 ---
 
 ## Sådan poster du

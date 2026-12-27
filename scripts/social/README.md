@@ -4,6 +4,8 @@ Der postes én gang om ugen, tirsdag kl. 10.00, og opslag og reel skiftes. Opsla
 Hvert nummer har et opslag (eller en karrusel) og en reel med samme budskab. Opslag-NN går ud i en opslagsuge, og reel-NN går ud 3 uger (21 dage) senere. Så kommer samme emne aldrig to uger i træk, og opslagene går ud i nummerorden, så farverne i gitteret passer.
 En reel-uge uden reel springes over. Det gælder 12. januar 2027, fordi reel 24 om gavekort er rykket frem til 3. november, så den kommer før jul.
 
+**5. januar til 2. marts 2027 er tirsdagene reserveret til de ni CSS-videoer** (rækkerne `css-NN`, se "CSS-videoerne" længere nede). Et nyt opslag må gerne gå ud samme tirsdag, for det ligger i gitteret. En ny reel-NN skal vente til den første reel-uge efter 2. marts.
+
 **Regel: Alt står til kl. 10.00.** Make tjekker kalenderen én gang om dagen kl. 10.00, så noget sat til fx kl. 14.00 ville først gå ud næste dag kl. 10.00.
 Indholdet lægges i indholdskalenderen i Google Sheets, og Make poster det på Instagram og Facebook.
 
@@ -20,6 +22,7 @@ Indholdet lægges i indholdskalenderen i Google Sheets, og Make poster det på I
 | `brand/social/posts/NN-navn.png` | Færdigt opslag (for en karrusel: første slide, til grid-preview) |
 | `brand/social/karruseller/NN-navn/01.jpg …` | Slides til en karrusel (JPG, 2–10 stk.) |
 | `brand/social/stories/story-NN-navn.mp4` | Færdig reel |
+| `brand/social/stories/css-NN-navn.mp4` | CSS-video om Webleads Shopping, 28-35 sek. med tale og musik (se "CSS-videoerne") |
 | `brand/social/posts/TEKSTER.md` | Instagram-tekster |
 | `brand/social/facebook/FACEBOOK.md` | Facebook-tekster |
 
@@ -70,6 +73,29 @@ Kolonner: `ID | Dato | Tid | Type | Kanal | Medie-URL | Tekst Instagram | Tekst 
 - Skriv aldrig i kolonne M. Den er en formel. Skriv A–L og N hver for sig.
 - Find første tomme række ud fra kolonne A og skriv dér (ikke append, formlen i M fylder kolonnen).
 - Regnearket er dansk: formler bruger semikolon og danske funktionsnavne.
+
+## CSS-videoerne
+
+Ni reels, der forklarer Webleads Shopping (vores gratis CSS) til webshops, der kører Google Ads. Én om ugen, tirsdag kl. 10.00, på samme måde som de andre reels.
+
+| Dato | ID | Video | Fil i `brand/social/stories/` |
+|---|---|---|---|
+| 5/1 2027 | `css-01` | Annoncen | `css-01-annoncen.mp4` |
+| 12/1 2027 | `css-04` | Find forskellen | `css-04-find-forskellen.mp4` |
+| 19/1 2027 | `css-07` | Kassebonen | `css-07-kassebonen.mp4` |
+| 26/1 2027 | `css-10` | Bomvejen | `css-10-bomvejen.mp4` |
+| 2/2 2027 | `css-06` | Afgangstavlen | `css-06-afgangstavlen.mp4` |
+| 9/2 2027 | `css-09` | Koden | `css-09-koden.mp4` |
+| 16/2 2027 | `css-03` | Pizzabuddet | `css-03-pizzabuddet.mp4` |
+| 23/2 2027 | `css-08` | Chatten | `css-08-chatten.mp4` |
+| 2/3 2027 | `css-02` | Papirklip | `css-02-papirklip.mp4` |
+
+- `Type` er `Reel`, `Kanal` er `Instagram + Facebook`, og teksterne står i `brand/social/posts/TEKSTER.md` og i kalenderen.
+- Link: `shopping.webleads.dk/webshops` skrevet ud på Instagram, og med `utm_source=facebook&utm_medium=social&utm_campaign=reel&utm_content=css-NN` på Facebook.
+- Ord og tal følger `scripts/services/showcase/google-css-fakta.md`. Står der 25% i teksten, står skønnet der også.
+- Filerne er H.264 på højst 5 Mbit/s med AAC-lyd på 128 kbit/s, som Instagram vil have det. Første billede er omslaget på Instagram.
+- Stemmerne er lavet med AI. Det står i teksten og i filens egne oplysninger (IPTC DigitalSourceType). Instagram vil have sit AI-mærke på en reel med en AI-stemme, der lyder ægte, og kan ellers vise den til færre. Make kan ikke sætte mærket, så det gøres i appen, når reelen er gået ud.
+- Make læser højst 10 rækker med status `Klar` ad gangen, og det er de øverste. Hold derfor `Klar`-rækkerne i datorden, og læg ikke flere end 10 klar.
 
 ## Begrænsninger
 
